@@ -1,0 +1,605 @@
+/*
+  JTK Consulting – Edition „Atelier“
+
+  Ruhige, hochwertige Ebene über dem Designsystem „Druckbogen“ (global.css). Sie ändert keine
+  Struktur und kein Skript, nur Haltung:
+
+    Farbe   warmes Papier, fast schwarze Tinte, eine Akzentfarbe (das JTK-Violettblau) nur für
+            Fokus, Hover und kleine Marken. Dunkle Bänder sind neutral-tief statt violett gerastert.
+    Schrift nur Mona Sans. Die Pixelschrift weicht einer kleinen Etikett-Schrift (Mona Sans mit
+            angepasster Größe), damit alle bisherigen Größenangaben weiter stimmen.
+    Bild    Fotografie (Nano Banana 3, src/assets/bilder) statt Pixelgrafik: Büro im Hero, Altsysteme
+            im Problem-Band, Werkstatt im Ergebnis, Berge beim Ansprechpartner, Kaffee beim Gespräch.
+    Form    keine harten Versatzschatten, keine Rasterkanten, keine Marginalien. Weiche Schatten,
+            Haarlinien, runde Knöpfe, viel Luft.
+
+  Wird nach global.css geladen (Base.astro). Dunkelwerte stehen weiter in nacht.css.
+*/
+
+@font-face {
+  font-family: "JTK Etikett";
+  src: url("../../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2")
+    format("woff2-variations");
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  /* Jersey 10 ist sehr schmal und klein: 20 px Pixelschrift entsprechen etwa 14 px Mona Sans */
+  size-adjust: 70%;
+}
+
+:root {
+  --papier: #f5f3ee;
+  --papier-tief: #ebe8e1;
+  --bogen: #fdfcf9;
+  --tinte: #16161a;
+  --tinte-matt: #5d5c64;
+  --linie: rgb(22 22 26 / 0.12);
+  --linie-stark: rgb(22 22 26 / 0.42);
+  --hauch: rgb(22 22 26 / 0.04);
+  --akzent: #2b2a7e;
+
+  --tinte-tief: #1c1c22;
+  --tinte-nacht: #101013;
+  --nacht-oben: #101013;
+  --nacht-raster: transparent;
+  --nacht-schein: transparent;
+  --tinte-dunst: #8f8e97;
+  --tinte-ferne: #c3c2c9;
+
+  --rahmen: #16161a;
+  --rahmen-matt: #6c6b73;
+  --auf-rahmen: #ffffff;
+  --auf-knopf: #ffffff;
+  --versatz: transparent;
+  --fokus: var(--akzent);
+  --linierung: transparent;
+  --fenster-auf-nacht: rgb(255 255 255 / 0.14);
+  --geist-rand: rgb(255 255 255 / 0.1);
+
+  --pixel: "JTK Etikett", var(--schrift);
+
+  --sch: 22 22 26;
+  --e-retro: 0 1px 2px rgb(var(--sch) / 0.06), 0 18px 40px -22px rgb(var(--sch) / 0.28);
+  --e-retro-tief: 0 1px 2px rgb(var(--sch) / 0.08), 0 30px 70px -30px rgb(var(--sch) / 0.4);
+  --e-retro-nacht: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 40px 90px -30px rgb(0 0 0 / 0.75);
+  --e-band: none;
+
+  --t-h2: clamp(2rem, 1.2rem + 2.2vw, 3.75rem);
+  --t-statement: clamp(2.25rem, 1rem + 3.2vw, 5rem);
+  --t-display: clamp(2.9rem, 1rem + 4.6vw, 6.5rem);
+  --abstand: clamp(6rem, 3rem + 8vw, 12rem);
+  --kopf-hoehe: 76px;
+
+  --radius: 14px;
+  --radius-bild: 6px;
+}
+
+::selection {
+  background: var(--akzent);
+  color: #fff;
+}
+
+/* Schrift: ruhiger, leichter, enger ------------------------------------------ */
+
+h1,
+h2,
+h3 {
+  font-weight: 460;
+  font-stretch: 108%;
+}
+
+h1,
+.hero h1 {
+  font-weight: 450;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.kicker,
+.hero__dach {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin-bottom: 1.75rem;
+  color: var(--tinte-matt);
+  font-family: var(--schrift);
+  font-size: 0.75rem;
+  font-weight: 560;
+  font-stretch: 112%;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.kicker::before,
+.hero__dach::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Druckbogen-Zier aus: Marginalien, Lochrand, Rasterkanten, Formularlinien ---- */
+
+.rand,
+.lochrand,
+.passer {
+  display: none !important;
+}
+
+.rasterkante {
+  height: 0;
+}
+
+.rasterkante::after {
+  display: none;
+}
+
+.hero > .bogen::before {
+  display: none;
+}
+
+/* Bänder ---------------------------------------------------------------------- */
+
+.band--bogen {
+  background: var(--bogen);
+  box-shadow: none;
+}
+
+.band--nacht {
+  background: var(--tinte-nacht);
+  background-image: none;
+}
+
+.band--nacht-ruhig {
+  background: var(--tinte-nacht);
+}
+
+/* Knöpfe --------------------------------------------------------------------- */
+
+.knopf {
+  gap: 0.6em;
+  min-height: 52px;
+  padding: 0.25rem 1.6em;
+  border: 1px solid var(--linie-stark);
+  border-radius: 999px;
+  font-weight: 520;
+  font-stretch: 104%;
+  letter-spacing: -0.005em;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.knopf:hover {
+  border-color: var(--tinte);
+  background: var(--tinte);
+  color: var(--papier);
+}
+
+.knopf--voll {
+  border-color: var(--tinte);
+  background: var(--tinte);
+  color: var(--papier);
+}
+
+.knopf--voll::after {
+  content: "→";
+  font-weight: 400;
+  transition: translate 0.25s ease;
+}
+
+.hero .knopf--voll::after {
+  position: static;
+  inset: auto;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.knopf--voll:hover {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: #fff;
+}
+
+.knopf--voll:hover::after {
+  translate: 3px 0;
+}
+
+.hero .knopf--voll {
+  box-shadow: none;
+}
+
+.band--nacht .knopf,
+.band--nacht-ruhig .knopf {
+  border-color: rgb(255 255 255 / 0.4);
+  color: #fff;
+}
+
+.band--nacht .knopf--voll,
+.band--nacht-ruhig .knopf--voll {
+  border-color: #fff;
+  background: #fff;
+  color: var(--tinte);
+}
+
+.retro-knopf {
+  min-height: 42px;
+  padding: 6px 18px;
+  border: 1px solid var(--linie-stark);
+  border-radius: 999px;
+  box-shadow: none;
+  font-family: var(--schrift);
+  font-size: 0.875rem;
+  font-weight: 520;
+  letter-spacing: 0;
+}
+
+.retro-knopf:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.retro-knopf:disabled {
+  box-shadow: none;
+}
+
+.retro-knopf--voll,
+.retro-knopf--voll:hover {
+  border-color: var(--tinte);
+}
+
+/* Kopfzeile: Glas statt Papier ------------------------------------------------ */
+
+.kopf {
+  background: color-mix(in srgb, var(--papier) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px);
+  backdrop-filter: saturate(1.4) blur(18px);
+}
+
+.kopf--schwebt {
+  box-shadow: 0 1px 0 var(--linie);
+}
+
+.marke {
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+
+.kopf__nav a:not(.kopf__kontakt) {
+  color: var(--tinte-matt);
+  transition:
+    color 0.2s ease,
+    background-size 0.2s ease;
+}
+
+.kopf__nav a:not(.kopf__kontakt):hover,
+.kopf__nav a.ist-aktiv {
+  color: var(--tinte);
+}
+
+.kopf__nav .kopf__kontakt {
+  border-radius: 999px;
+  border-color: var(--tinte);
+  background: var(--tinte);
+  color: var(--papier);
+}
+
+.kopf__nav .kopf__kontakt:hover,
+.kopf__nav .kopf__kontakt.ist-aktiv {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: #fff;
+}
+
+.modus-schalter,
+.ton-schalter {
+  border-radius: 999px;
+  border-width: 1px;
+  border-color: var(--linie);
+  box-shadow: none;
+}
+
+.modus-schalter::before,
+.ton-schalter::before {
+  display: none;
+}
+
+/* Fenster: aus Retro-Dialogen werden ruhige Karten ---------------------------- */
+
+.fenster {
+  overflow: hidden;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  box-shadow: var(--e-retro);
+}
+
+.fenster__titel {
+  min-height: 40px;
+  padding: 6px 10px 6px 16px;
+  border-bottom: 1px solid var(--linie);
+  background: var(--papier);
+  color: var(--tinte-matt);
+  font-family: var(--schrift);
+  font-size: 0.75rem;
+  font-weight: 560;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fenster__zu {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinte-matt);
+  font-family: var(--schrift);
+  font-size: 0.875rem;
+}
+
+.fenster__zu:hover {
+  background: var(--tinte);
+  color: var(--papier);
+}
+
+.fenster__status {
+  border-top: 1px solid var(--linie);
+  color: var(--tinte-matt);
+}
+
+.band--nacht .fenster,
+.band--nacht-ruhig .fenster {
+  border-color: var(--fenster-auf-nacht);
+  box-shadow: var(--e-retro-nacht);
+}
+
+/* Bilder ----------------------------------------------------------------------- */
+
+:is(.hero__bild, .leistungen__bild, .berge-foto, .kontakt__bild) {
+  margin: 0;
+}
+
+:is(.hero__bild, .leistungen__bild, .berge-foto, .kontakt__bild) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Hero: Text links, ein hohes Bild rechts, das bis an den rechten Rand läuft */
+.hero__bild {
+  grid-column: 8 / -1;
+  align-self: stretch;
+  overflow: hidden;
+  min-height: 520px;
+  border-radius: var(--radius-bild);
+}
+
+.hero__bild img {
+  object-position: 40% 50%;
+}
+
+@media (min-width: 1280px) {
+  .hero__satz {
+    min-height: min(900px, calc(100svh - var(--kopf-hoehe) - 2rem));
+    padding-block: 1.5rem 2.5rem;
+    align-items: stretch;
+  }
+
+  .hero__text {
+    align-self: center;
+    padding-block: 2rem;
+  }
+
+  .hero__bild {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1600px) {
+  .hero__satz {
+    align-content: stretch;
+    padding-top: 1.5rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero__bild {
+    grid-column: 1 / -1;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__bild {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.hero__lead {
+  max-width: 34ch;
+  color: var(--tinte-matt);
+}
+
+.hero__telefon {
+  font-size: 0.9375rem;
+}
+
+/* Problem-Band: echtes Foto statt gemaltem Hügel, die Dialoge liegen darüber */
+.schreibtisch.schreibtisch--desktop {
+  border: 1px solid var(--geist-rand);
+  border-radius: var(--radius);
+  background: var(--tinte-nacht);
+}
+
+img.bliss {
+  object-fit: cover;
+  object-position: 70% 50%;
+}
+
+.schreibtisch.schreibtisch--desktop .bliss {
+  opacity: 1;
+  filter: none;
+}
+
+:root[data-theme="dark"] .schreibtisch.schreibtisch--desktop .bliss {
+  filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .schreibtisch.schreibtisch--desktop .bliss {
+    filter: none;
+  }
+}
+
+.taskleiste {
+  border-top: 1px solid var(--linie);
+  background: color-mix(in srgb, var(--bogen) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Ergebnis: breites Werkstattbild zwischen Kopf und Liste */
+.leistungen__bild {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  aspect-ratio: 21 / 9;
+  margin-block: clamp(3rem, 2rem + 3vw, 5.5rem) clamp(1rem, 0.5rem + 1vw, 2rem);
+  border-radius: var(--radius-bild);
+}
+
+.leistungen__bild img {
+  object-position: 50% 62%;
+}
+
+@media (max-width: 767px) {
+  .leistungen__bild {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Ansprechpartner: Bergfoto über die volle Breite, der Brief liegt darauf */
+.berge-foto {
+  height: clamp(360px, 44vw, 820px);
+}
+
+.berge-foto img {
+  object-position: 50% 40%;
+}
+
+.ueber-band {
+  padding-bottom: 0;
+}
+
+.ueber-bogen {
+  border-radius: var(--radius-bild);
+  box-shadow: 0 1px 2px rgb(var(--sch) / 0.05), 0 40px 90px -40px rgb(var(--sch) / 0.35);
+}
+
+.ueber-bogen::before {
+  display: none;
+}
+
+.ueber__privat {
+  font-style: normal;
+}
+
+/* Kontakt: Gesprächsbild unter den direkten Wegen */
+.kontakt__bild {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  margin-top: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  border-radius: var(--radius-bild);
+}
+
+.kontakt__bild img {
+  object-position: 50% 58%;
+}
+
+@media (max-width: 960px) {
+  .kontakt__bild {
+    display: none;
+  }
+}
+
+/* Felder: weicher, runder ------------------------------------------------------- */
+
+:where(.feld) :is(input, textarea, select) {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+@media print {
+  :is(.hero__bild, .kontakt__bild) {
+    display: none;
+  }
+}
+
+/* Problem-Band: aktives Fenster hell, inaktive nur blasser, nicht dunkel */
+.schreibtisch--desktop .meldung:not(.meldung--aktiv) > .fenster__titel,
+.schreibtisch--desktop .meldung--haengt > .fenster__titel {
+  background: var(--papier-tief);
+  color: var(--tinte-dunst);
+}
+
+.schreibtisch--desktop .meldung:not(.meldung--aktiv) {
+  box-shadow: 0 30px 70px -40px rgb(0 0 0 / 0.6);
+}
+
+.schreibtisch--desktop .fenster__titeltext:focus-visible,
+.schreibtisch--desktop .fenster__titel:has(> .fenster__titeltext:focus-visible) {
+  outline-color: var(--akzent);
+}
+
+.taskleiste__feierabend,
+.taskleiste__eintrag,
+.taskleiste__info {
+  border-width: 1px;
+  border-color: var(--linie);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.taskleiste__feierabend {
+  background: var(--tinte);
+  color: var(--papier);
+}
+
+/* Fuß: kein Farbkontrollstreifen mehr, nur eine Haarlinie */
+.kontrollstreifen {
+  height: 1px;
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* Zusage im Ablauf: ein ruhiges Blatt statt Durchschlag-Satz */
+.zusage__kopie {
+  display: none;
+}
+
+.ablauf__zusage {
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  box-shadow: var(--e-retro);
+}
+
+.ablauf__zusage::after {
+  border-radius: var(--radius);
+}
+
+/* Große Aussagesätze im Ton der Überschriften */
+.problem__satz,
+.leistungen__wandel {
+  font-weight: 450;
+  font-stretch: 108%;
+  letter-spacing: -0.035em;
+}

@@ -8,6 +8,8 @@
 //  - Nachricht schreiben: das Formular sendet als JSON an die Koch-Plattform (/api/anfrage bzw.
 //    PUBLIC_ANFRAGE_URL, siehe data/kontakt.ts). Ist die Adresse leer, öffnet es das E-Mail-Programm
 //    mit der fertigen Nachricht. Logik in scripts/seite.ts.
+import { Image } from "astro:assets";
+import bildGespraech from "../assets/bilder/gespraech.jpg";
 import Fenster from "./Fenster.astro";
 import Rand from "./Rand.astro";
 import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from "../data/kontakt";
@@ -34,6 +36,14 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
           {kontakt.telefonAnzeige && <a href={kontakt.telefonLink}>{kontakt.telefonAnzeige}</a>}
           <p class="kontakt__ort">{kontakt.ort}, für Unternehmen in ganz NRW</p>
         </div>
+        <figure class="kontakt__bild">
+          <Image
+            src={bildGespraech}
+            alt="Zwei Tassen Kaffee und ein offenes Notizbuch auf einem Eichentisch am Fenster"
+            widths={[480, 720, 960]}
+            sizes="(min-width: 1100px) 34vw, 100vw"
+          />
+        </figure>
       </div>
 
       <Fenster titel="Neue Anfrage" class="kontakt__formular">
@@ -206,7 +216,7 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 22px;
-    border: 2px solid var(--rahmen);
+    border: 1px solid var(--linie-stark);
   }
 
   .termin__reiter {
@@ -224,7 +234,7 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
   }
 
   .termin__reiter + .termin__reiter {
-    border-left: 2px solid var(--rahmen);
+    border-left: 1px solid var(--linie-stark);
   }
 
   .termin__reiter:hover {
@@ -270,7 +280,7 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
     min-width: 76px;
     min-height: 44px;
     padding: 6px 10px;
-    border: 2px solid var(--rahmen);
+    border: 1px solid var(--linie-stark);
     border-radius: 0;
     background: var(--bogen);
     box-shadow: 3px 3px 0 var(--versatz);
@@ -366,7 +376,7 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
     justify-items: start;
     margin-top: 18px;
     padding: 12px 14px;
-    border: 2px dashed var(--rahmen);
+    border: 1px dashed var(--linie-stark);
     background: var(--papier);
   }
 

@@ -676,7 +676,7 @@ a:hover {
   justify-content: center;
   min-height: 48px;
   padding: 0.25rem 1.3em;
-  border: 1.5px solid var(--tinte);
+  border: 1px solid var(--linie-stark);
   border-radius: 2px;
   background: transparent;
   color: var(--tinte);
@@ -812,7 +812,7 @@ a:hover {
   align-items: center;
   min-height: 40px;
   padding-inline: 1em;
-  border: 1.5px solid var(--tinte);
+  border: 1px solid var(--linie-stark);
   border-radius: 2px;
   font-weight: 560;
   font-stretch: var(--halbbreit);
@@ -866,7 +866,7 @@ a:hover {
   width: 40px;
   height: 40px;
   padding: 0;
-  border: 1.5px solid var(--linie-stark);
+  border: 1px solid var(--linie-stark);
   border-radius: 2px;
   background: transparent;
   color: var(--tinte);
@@ -928,7 +928,7 @@ a:hover {
   height: 40px;
   margin-right: calc(10px - 1.5rem);
   padding: 0;
-  border: 1.5px solid var(--linie-stark);
+  border: 1px solid var(--linie-stark);
   border-radius: 2px;
   background: transparent;
   color: var(--tinte);
@@ -1679,7 +1679,7 @@ a:hover {
   width: 19%;
   min-width: 60px;
   height: 20px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-radius: 5px;
   background: var(--feld);
   box-shadow: 3px 3px 0 var(--versatz);
@@ -1709,7 +1709,7 @@ a:hover {
   right: 6%;
   bottom: 16px;
   left: 6%;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-bottom: 0;
   border-radius: 3px 3px 0 0;
   background: var(--papier-tief);
@@ -1759,7 +1759,7 @@ a:hover {
   justify-content: space-between;
   height: 22px;
   padding: 0 8px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   box-shadow: 3px 3px 0 var(--versatz);
   color: var(--tinte);
@@ -2010,7 +2010,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   box-shadow: var(--e-retro);
   color: var(--tinte);
@@ -2080,7 +2080,7 @@ a:hover {
   justify-content: space-between;
   gap: 0.25rem 1rem;
   padding: 5px 12px;
-  border-top: 2px solid var(--rahmen);
+  border-top: 1px solid var(--linie-stark);
   background: var(--papier);
   font-family: var(--pixel);
   font-size: 18px;
@@ -2094,7 +2094,7 @@ a:hover {
   justify-content: center;
   min-height: 42px;
   padding: 6px 16px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-radius: 0;
   background: var(--bogen);
   box-shadow: 3px 3px 0 var(--versatz);
@@ -2514,7 +2514,7 @@ a:hover {
   height: 28px;
   margin-top: 18px;
   padding: 3px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--feld);
   box-shadow: var(--feld-schatten);
 }
@@ -2545,7 +2545,7 @@ a:hover {
   gap: 6px;
   height: 44px;
   padding: 4px 6px;
-  border-top: 2px solid var(--fenster-auf-nacht);
+  border-top: 1px solid var(--fenster-auf-nacht);
   background: var(--bogen);
   color: var(--tinte);
   font-family: var(--pixel);
@@ -2574,7 +2574,7 @@ a:hover {
   flex: none;
   height: 32px;
   padding: 0 12px 2px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--rahmen);
   box-shadow: 2px 2px 0 var(--versatz);
   color: var(--auf-rahmen);
@@ -2606,7 +2606,7 @@ a:hover {
   min-width: 30px;
   height: 32px;
   padding: 0 8px 2px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   box-shadow: 2px 2px 0 var(--versatz);
   color: var(--tinte);
@@ -2973,7 +2973,7 @@ a:hover {
 
 .stapel__unter {
   z-index: 1;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--papier);
   transform: translate(14px, 16px);
 }
@@ -2986,7 +2986,7 @@ a:hover {
   gap: 10px;
   min-height: 210px;
   padding: 0 clamp(16px, 3vw, 24px) 24px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background-color: var(--bogen);
   /* Karteikarte: feine Linien */
   background-image: repeating-linear-gradient(
@@ -3044,7 +3044,7 @@ a:hover {
 
 .karte__bisher {
   padding: 1px 8px 2px;
-  border: 1.5px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   font-size: 16px;
 }
 
@@ -3309,7 +3309,7 @@ a:hover {
   align-items: center;
   gap: 4px;
   padding: 2px 6px 3px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   color: var(--tinte);
   font-size: 16px;
@@ -3419,7 +3419,7 @@ a:hover {
   gap: 2px;
   height: 14px;
   padding: 2px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
 }
 
 .stapel__balken span {
@@ -3454,7 +3454,7 @@ a:hover {
   gap: 6px;
   max-width: var(--stapel-breite, 560px);
   padding: 14px 16px;
-  border: 2px dashed var(--linie-stark);
+  border: 1px dashed var(--linie-stark);
   background: var(--papier);
 }
 
@@ -3507,7 +3507,7 @@ a:hover {
   align-items: center;
   min-height: 42px;
   padding: 6px 16px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   box-shadow: 3px 3px 0 var(--versatz);
   font-family: var(--pixel);
@@ -3590,14 +3590,14 @@ a:hover {
 
 .regler__eingabe::-webkit-slider-runnable-track {
   height: 12px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: linear-gradient(to right, var(--rahmen) var(--anteil), var(--feld) var(--anteil));
 }
 
 .regler__eingabe::-moz-range-track {
   box-sizing: border-box;
   height: 12px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: linear-gradient(to right, var(--rahmen) var(--anteil), var(--feld) var(--anteil));
 }
 
@@ -3605,7 +3605,7 @@ a:hover {
   width: 22px;
   height: 22px;
   margin-top: -7px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-radius: 0;
   background: var(--bogen);
   box-shadow: 2px 2px 0 var(--versatz);
@@ -3617,7 +3617,7 @@ a:hover {
   box-sizing: border-box;
   width: 22px;
   height: 22px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-radius: 0;
   background: var(--bogen);
   box-shadow: 2px 2px 0 var(--versatz);
@@ -3676,7 +3676,7 @@ a:hover {
   width: 4.5rem;
   min-height: 42px;
   padding: 4px 10px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-radius: 0;
   background: var(--feld);
   box-shadow: var(--feld-schatten);
@@ -3709,7 +3709,7 @@ a:hover {
 
 .rutscht {
   padding: 16px 18px 18px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--papier);
 }
 
@@ -3750,7 +3750,7 @@ a:hover {
   gap: 8px;
   min-height: 40px;
   padding: 6px 14px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   font-size: var(--t-klein);
   font-weight: 520;
@@ -3828,7 +3828,7 @@ a:hover {
   gap: 16px;
   min-width: 0;
   padding: clamp(16px, 2vw, 22px);
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--papier);
   scroll-margin-top: 8px;
 }
@@ -3892,7 +3892,7 @@ a:hover {
 .pixeljahr__rahmen {
   position: relative;
   padding: 6px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--feld);
 }
 
@@ -3943,7 +3943,7 @@ a:hover {
   top: -14px;
   right: -10px;
   padding: 3px 8px 5px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--stempel-flaeche);
   box-shadow: 2px 2px 0 var(--versatz);
   color: var(--auf-rahmen);
@@ -4025,7 +4025,7 @@ a:hover {
   display: grid;
   gap: 6px;
   padding: 12px 14px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
 }
 
@@ -4102,7 +4102,7 @@ html.check-leiste-an {
     justify-content: space-between;
     gap: 12px;
     padding: 8px 12px 9px;
-    border: 2px solid var(--rahmen);
+    border: 1px solid var(--linie-stark);
     background: var(--bogen);
     box-shadow: 4px 4px 0 var(--versatz);
     font-family: var(--pixel);
@@ -4147,7 +4147,7 @@ html.check-leiste-an {
   align-items: start;
   margin-top: clamp(36px, 4vw, 56px);
   padding-top: clamp(28px, 3vw, 40px);
-  border-top: 2px dashed var(--linie-stark);
+  border-top: 1px dashed var(--linie-stark);
   scroll-margin-top: 8px;
 }
 
@@ -4470,7 +4470,7 @@ html.check-leiste-an {
   width: 28px;
   height: 28px;
   padding-bottom: 2px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   font-family: var(--pixel);
   font-size: 20px;
   line-height: 1;
@@ -4543,7 +4543,7 @@ html.check-leiste-an {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-radius: 0;
   background: var(--feld);
   box-shadow: var(--feld-schatten);

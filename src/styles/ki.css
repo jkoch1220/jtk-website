@@ -63,7 +63,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   padding: 6px;
-  border: 2px solid var(--fenster-auf-nacht);
+  border: 1px solid var(--fenster-auf-nacht);
   background: var(--bogen);
   box-shadow: var(--e-retro-nacht);
   color: var(--tinte);
@@ -80,7 +80,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 6px 10px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   border-radius: 0;
   background: var(--bogen);
   box-shadow: 3px 3px 0 var(--versatz);
@@ -269,7 +269,7 @@
   gap: 12px;
   min-height: 16rem;
   padding: 16px;
-  border: 2px dashed var(--linie-stark);
+  border: 1px dashed var(--linie-stark);
   background: var(--hauch);
 }
 
@@ -359,7 +359,7 @@
   align-items: flex-start;
   gap: 14px;
   padding: 12px 14px;
-  border: 2px dashed var(--rahmen);
+  border: 1px dashed var(--linie-stark);
   background: var(--papier);
   color: var(--tinte);
 }

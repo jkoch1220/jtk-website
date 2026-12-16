@@ -5,7 +5,10 @@
 // Belege aus der Praxis, Ausprobieren am eigenen Fall (drei KI-Demos, Abschnitt 07), Plan mit
 // Zusagen, direkter Handlungsaufruf.
 import Base from "../layouts/Base.astro";
-import Beleg from "../components/Beleg.astro";
+import { Image } from "astro:assets";
+import bildBuero from "../assets/bilder/buero.jpg";
+import bildWerkstatt from "../assets/bilder/werkstatt.jpg";
+import bildBerge from "../assets/bilder/berge.jpg";
 import Problem from "../components/Problem.astro";
 import Zeitfresser from "../components/Zeitfresser.astro";
 import Persoenlich from "../components/Persoenlich.astro";
@@ -49,7 +52,16 @@ import { erfolge, schritte } from "../data/zusagen";
             )
           }
         </div>
-        <Beleg />
+        <figure class="hero__bild">
+          <Image
+            src={bildBuero}
+            alt="Ruhiges Büro mit Eichentisch vor hohen Industriefenstern, dahinter die Produktionshalle"
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 1100px) 42vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </figure>
       </div>
       <Rasterkante von="papier" nach="nacht" />
     </div>
@@ -71,6 +83,14 @@ import { erfolge, schritte } from "../data/zusagen";
             jederzeit, wo Ihr Betrieb steht, ohne nachzufragen.
           </p>
         </div>
+        <figure class="leistungen__bild">
+          <Image
+            src={bildWerkstatt}
+            alt="Aufgeräumte Werkstatt im Morgenlicht, Werkzeug geordnet an der Wand, ein Tablet auf der Werkbank"
+            widths={[640, 1024, 1440, 2000]}
+            sizes="(min-width: 1440px) 1328px, 100vw"
+          />
+        </figure>
         <dl class="leistungen">
           {
             erfolge.map((e) => (
@@ -101,7 +121,14 @@ import { erfolge, schritte } from "../data/zusagen";
         <h2 id="ueber-titel">Sie brauchen jemanden, der Ihren Alltag kennt</h2>
       </div>
       <div class="panorama voll">
-        <Persoenlich />
+        <figure class="berge-foto">
+          <Image
+            src={bildBerge}
+            alt="Bergkämme im Morgengrauen, Nebel in den Tälern, ein schmaler Lichtstreif am Horizont"
+            widths={[768, 1280, 1920, 2800]}
+            sizes="100vw"
+          />
+        </figure>
       </div>
       <Rasterkante von="nacht" nach="papier" />
     </div>

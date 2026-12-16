@@ -71,7 +71,7 @@
   gap: 20px;
   min-height: 13rem;
   overflow: hidden;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background-color: var(--tinte-nacht);
   background-image: conic-gradient(var(--nacht-raster) 25%, transparent 0 50%, var(--nacht-raster) 0 75%, transparent 0);
   background-size: 4px 4px;
@@ -346,7 +346,7 @@
 .ki-roentgen__schnittstelle {
   margin-left: 16px;
   padding: 12px 0 12px 14px;
-  border-left: 2px dashed var(--rahmen);
+  border-left: 1px dashed var(--linie-stark);
   color: var(--tinte-matt);
   font-size: 16px;
 }
@@ -386,7 +386,7 @@
   align-content: start;
   min-width: 0;
   padding: 12px 14px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   box-shadow: 3px 3px 0 var(--versatz);
 }
@@ -450,7 +450,7 @@
   align-items: start;
   margin-top: clamp(28px, 3vw, 40px);
   padding-top: clamp(24px, 3vw, 36px);
-  border-top: 2px dashed var(--linie-stark);
+  border-top: 1px dashed var(--linie-stark);
 }
 
 @container ki-fenster (min-width: 760px) {
