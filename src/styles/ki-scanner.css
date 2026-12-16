@@ -67,7 +67,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 8px 10px 9px;
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--bogen);
   box-shadow: 3px 3px 0 var(--versatz);
 }
@@ -166,7 +166,7 @@
 
 /* Der Export sieht aus wie im alten Programm: eingelassen, Festbreite, Zeilen brechen nicht um */
 .ki-scanner__csv {
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--feld);
   box-shadow: var(--feld-schatten);
 }
@@ -212,7 +212,7 @@
 .ki-scanner__abschrift p {
   margin-top: 8px;
   padding: 2px 0 2px 12px;
-  border-left: 2px solid var(--linie-stark);
+  border-left: 1px solid var(--linie-stark);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -272,7 +272,7 @@
 .ki-scanner__reiter {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
 }
 
 .ki-scanner__reiter [role="tab"] {
@@ -291,7 +291,7 @@
 }
 
 .ki-scanner__reiter [role="tab"] + [role="tab"] {
-  border-left: 2px solid var(--rahmen);
+  border-left: 1px solid var(--linie-stark);
 }
 
 .ki-scanner__reiter [role="tab"]:hover {
@@ -319,7 +319,7 @@
   }
 
   .ki-scanner__reiter [role="tab"] + [role="tab"] {
-    border-top: 2px solid var(--rahmen);
+    border-top: 1px solid var(--linie-stark);
     border-left: 0;
   }
 }
@@ -619,7 +619,7 @@
   display: grid;
   gap: 16px;
   padding: clamp(14px, 3cqi, 22px);
-  border: 2px solid var(--rahmen);
+  border: 1px solid var(--linie-stark);
   background: var(--papier);
 }
 

@@ -1,8 +1,9 @@
 ---
 import "@fontsource-variable/mona-sans/wdth.css";
-import "@fontsource/jersey-10";
+import "@fontsource/jersey-10"; // nur noch für den PDF-Beleg (beleg-pdf.ts)
 import "lenis/dist/lenis.css";
 import "../styles/global.css";
+import "../styles/edition.css";
 import Kopf from "../components/Kopf.astro";
 import Fuss from "../components/Fuss.astro";
 import nachtRoh from "../styles/nacht.css?raw";
@@ -42,8 +43,8 @@ const nachtCss =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f1f1f3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1d1b2e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)" />
     <script is:inline>
       // Darstellung hell/dunkel. Folgt der Systemeinstellung; der Schalter im Kopf gilt nur für diese
       // Seite und speichert nichts (kein localStorage, kein sessionStorage, kein Cookie). Läuft vor
@@ -52,7 +53,7 @@ const nachtCss =
         const wurzel = document.documentElement;
         const system = matchMedia("(prefers-color-scheme: dark)");
         const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
-        const FARBE = { light: "#f1f1f3", dark: "#1d1b2e" };
+        const FARBE = { light: "#f5f3ee", dark: "#131316" };
         let lauf = 0;
         let systemZuletzt = system.matches;
 

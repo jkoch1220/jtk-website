@@ -13,31 +13,31 @@
   color-scheme: dark;
 
   /* Flächen, von tief nach hoch: Mitternacht < Papier-tief < Papier < Bogen */
-  --tinte-nacht: #0e091c;
-  --nacht-oben: #140f30;
-  --nacht-raster: #141127;
-  --nacht-schein: rgb(64 60 150 / 0.3);
-  --papier-tief: #161425;
-  --papier: #1d1b2e;
-  --bogen: #252339;
-  --feld: #1d1b2e;
+  --tinte-nacht: #0a0a0c;
+  --nacht-oben: #0a0a0c;
+  --nacht-raster: transparent;
+  --nacht-schein: transparent;
+  --papier-tief: #0e0e11;
+  --papier: #131316;
+  --bogen: #1b1b1f;
+  --feld: #131316;
 
   /* Kreide schreibt */
-  --tinte: #e6e4f2;
-  --tinte-matt: #b4add4;
-  --linie: rgb(230 228 242 / 0.16);
-  --linie-stark: rgb(230 228 242 / 0.42);
-  --hauch: rgb(230 228 242 / 0.06);
+  --tinte: #ecebe6;
+  --tinte-matt: #a7a6ad;
+  --linie: rgb(236 235 230 / 0.14);
+  --linie-stark: rgb(236 235 230 / 0.4);
+  --hauch: rgb(236 235 230 / 0.05);
 
   /* Leuchttinte druckt; der harte Versatz liegt in der Tagestinte */
-  --rahmen: #6662cf;
-  --rahmen-matt: #48457e;
-  --auf-rahmen: #ffffff;
-  --auf-knopf: #ffffff;
-  --versatz: #2b2a7e;
+  --rahmen: #ecebe6;
+  --rahmen-matt: #5f5e66;
+  --auf-rahmen: #131316;
+  --auf-knopf: #131316;
+  --versatz: transparent;
   --tinte-tief: #2b2a7e;
-  --fenster-auf-nacht: #6662cf;
-  --geist-rand: rgb(102 98 207 / 0.18);
+  --fenster-auf-nacht: rgb(255 255 255 / 0.12);
+  --geist-rand: rgb(255 255 255 / 0.1);
   --geist-leiste: rgb(102 98 207 / 0.1);
 
   /* Durchschläge und Stempel: gleicher Farbton, nachts gedämpft bzw. leuchtend */
@@ -50,9 +50,9 @@
   --klebeband-deckkraft: 0.9;
 
   /* Zier */
-  --tinte-dunst: #6f6a93;
-  --tinte-ferne: #9f9ac4;
-  --linierung: rgb(230 228 242 / 0.035);
+  --tinte-dunst: #6c6b73;
+  --tinte-ferne: #a7a6ad;
+  --linierung: transparent;
   --knuell-licht: rgb(255 255 255 / 0.1);
   --knitter-glanz: rgb(255 255 255 / 0.03);
   --knitter-kante: 0.18;
