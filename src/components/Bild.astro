@@ -1,0 +1,25 @@
+---
+// Ein Bild der Seite in fester Form (Seitenverhältnis kommt aus dem CSS des Abschnitts). KI-erzeugte Bilder
+// tragen sichtbar den Hinweis „KI-generiert“ (KI-Verordnung Art. 50), echte Fotos keinen.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  widths: number[];
+  sizes: string;
+  /** sichtbarer Hinweis am Bild, z. B. „KI-generiert“ */
+  ki?: string;
+  /** nur für das Bild, das ohne Scrollen zu sehen ist */
+  priority?: boolean;
+  quality?: number;
+}
+
+const { src, alt, widths, sizes, ki, priority = false, quality = 72 } = Astro.props;
+---
+
+<div class="bild">
+  <Image src={src} alt={alt} widths={widths} sizes={sizes} format="webp" quality={quality} priority={priority} />
+  {ki && <span class="ki-hinweis">{ki}</span>}
+</div>

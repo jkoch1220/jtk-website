@@ -178,9 +178,8 @@ function verstecken(): void {
 }
 
 /* Nutzung der Seite (nutzung.ts) -------------------------------------------- */
-// Je Aufruf ein Stand mit Zählern je „Bereich: Aktion“ statt eines Ereignisses je Klick: Ein
-// Stempel-Marathon oder ein langes Spiel im Bergbild verbraucht so weder die Drossel des Dienstes
-// (300 je Stunde) noch sein Kontingent je Aufruf.
+// Je Aufruf ein Stand mit Zählern je „Bereich: Aktion“ statt eines Ereignisses je Klick: So verbraucht auch
+// ein langer Besuch weder die Drossel des Dienstes (300 je Stunde) noch sein Kontingent je Aufruf.
 
 type Nutzungswert = { n: number; ab: number; wert?: number; detail?: string };
 const nutzungen = new Map<string, Nutzungswert>();
@@ -285,13 +284,12 @@ function klickZiel(element: Element): string | null {
   // Schaltflächen vor Ankern: "Erstgespräch vereinbaren" sagt mehr als "#kontakt"
   if (
     element.classList.contains("knopf") ||
-    element.classList.contains("retro-knopf") ||
     element.classList.contains("kopf__kontakt")
   ) {
     const slug = kuerzel(element.textContent ?? "");
     return slug ? `cta:${slug}` : null;
   }
-  // Anker auf dieser Seite, auch in der Form "/#check" (Kopfzeile)
+  // Anker auf dieser Seite, auch in der Form "/#leistungen" (Kopfzeile)
   if (href.includes("#")) {
     try {
       const ziel = new URL(href, location.href);
@@ -305,16 +303,14 @@ function klickZiel(element: Element): string | null {
   return null;
 }
 
-// Wo ein Knopf oder Link steht, als Bereich der Nutzung: „Erstgespräch vereinbaren“ gibt es im Hero und im
-// Ablauf, die Klickziele allein unterscheiden das nicht
+// Wo ein Knopf oder Link steht, als Bereich der Nutzung: „Erstgespräch vereinbaren“ gibt es mehrfach auf der
+// Seite, die Klickziele allein unterscheiden das nicht
 const BEREICHE: Record<string, string> = {
-  problem: "Problem",
-  check: "Check",
   leistungen: "Leistungen",
+  projekte: "Projekte",
+  ablauf: "Zusammenarbeit",
   "ueber-mich": "Über mich",
-  projekte: "Akten",
-  ausprobieren: "Ausprobieren",
-  ablauf: "Ablauf",
+  fragen: "Fragen",
   kontakt: "Kontakt",
 };
 
@@ -347,26 +343,18 @@ export type CheckErgebnis = { punkte: string[]; minuten: number; stunden: number
 export function checkErgebnis(): CheckErgebnis | null {
   const formular = document.querySelector<HTMLFormElement>("form[data-check]");
   if (!formular) return null;
-  // Neuer Check: schreibt seinen Stand als JSON nach data-ergebnis
+  // Der Check schreibt seinen Stand als JSON nach data-ergebnis
   const roh = formular.dataset.ergebnis;
-  if (roh) {
-    try {
-      const daten = JSON.parse(roh) as CheckErgebnis;
-      return Array.isArray(daten.punkte) && daten.punkte.length > 0 &&
-        (daten.minuten > 0 || daten.stunden > 0 || Number(daten.umsatz) > 0)
-        ? daten
-        : null;
-    } catch {
-      return null;
-    }
+  if (!roh) return null;
+  try {
+    const daten = JSON.parse(roh) as CheckErgebnis;
+    return Array.isArray(daten.punkte) && daten.punkte.length > 0 &&
+      (daten.minuten > 0 || daten.stunden > 0 || Number(daten.umsatz) > 0)
+      ? daten
+      : null;
+  } catch {
+    return null;
   }
-  // Alter Check mit Kreuzen und Zeitstufe
-  const punkte = Array.from(formular.querySelectorAll<HTMLInputElement>('input[name="punkt"]:checked')).map(
-    (b) => b.value,
-  );
-  const minuten = Number(formular.querySelector<HTMLInputElement>('input[name="zeit"]:checked')?.value ?? 0);
-  if (punkte.length === 0 || !(minuten > 0)) return null;
-  return { punkte, minuten, stunden: Math.round((minuten * 220) / 60) };
 }
 
 // Gesendet wird entprellt nach der letzten Änderung, spätestens beim Verlassen der Seite
@@ -475,7 +463,7 @@ function starten(): void {
   });
 
   // Einzelne Elemente „gesehen“ (data-gesehen="Bereich: Aktion"), einmal je Aufruf, wenn die Hälfte davon
-  // oder der halbe Bildschirm gefüllt ist — feiner als die Abschnitte, etwa das Bergbild im Abschnitt „Über mich“
+  // oder der halbe Bildschirm gefüllt ist: feiner als die Abschnitte, etwa die freien Termine im Kontakt
   if ("IntersectionObserver" in window) {
     const blick = new IntersectionObserver(
       (eintraege) => {
@@ -518,27 +506,12 @@ function starten(): void {
       },
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
-    // Nur die Abschnitte der Seite, nicht Bereiche in ihnen (etwa in den Akten)
-    document.querySelectorAll<HTMLElement>("main > section[id]").forEach((s) => beobachter.observe(s));
+    // Nur die Startseite: Der Dienst teilt durch deren Aufrufe (abschnitte in statistik.ts), Abschnitte anderer
+    // Seiten ergäben falsche Anteile
+    if (window.location.pathname === "/") {
+      document.querySelectorAll<HTMLElement>("main > section[id]").forEach((s) => beobachter.observe(s));
+    }
   }
-
-  let heroGestempelt = false;
-  document.addEventListener(
-    "beleg:feierabend",
-    () => {
-      melden("klick", { ziel: "Hero: alle Akten abgelegt" });
-    },
-    { once: true },
-  );
-
-  // Akteneinsicht (06): als Klickziel je Aufruf einmal je Akte. Blättern, Lesezeit, Lupe und Schließen
-  // meldet der Lesetisch selbst als Nutzung (praxis-lesetisch.ts, Bereich „Akten“).
-  const praxis = (ereignis: string, ziel: (d: Record<string, string>) => string) =>
-    document.addEventListener(ereignis, (e) => melden("klick", { ziel: ziel((e as CustomEvent<Record<string, string>>).detail ?? {}) }));
-  praxis("praxis:aufgeschlagen", (d) => `Praxis: Akte ${d.nr} aufgeschlagen`);
-  praxis("praxis:ende", (d) => `Praxis: Akte ${d.nr} bis zum Ende`);
-  praxis("praxis:lupe", () => "Praxis: Bild groß");
-  praxis("praxis:verweis", (d) => `Praxis: Querverweis nach Akte ${d.nr}`);
 
   document.addEventListener(
     "click",
@@ -550,57 +523,12 @@ function starten(): void {
           melden("check_besprechen");
           return;
         }
-        // Im Check zählen nur die beiden Beleg-Knöpfe, sonst wäre jedes Antippen ein Klick
-        if (start.closest("[data-beleg-ausstellen]")) {
-          melden("klick", { ziel: "Zeitfresser: Beleg ausstellen" });
-          return;
-        }
-        if (start.closest("[data-beleg-pdf]")) {
-          melden("klick", { ziel: "Zeitfresser: Beleg als PDF" });
-          return;
-        }
+        // Im Check wäre sonst jedes Antippen ein Klick
         if (start.closest("form[data-check]")) return;
-        // Hero-Stempel: nur der erste je Aufruf, sonst wäre jede Akte ein eigener Klick
-        if (start.closest("[data-beleg-stempeln]")) {
-          if (!heroGestempelt) {
-            heroGestempelt = true;
-            melden("klick", { ziel: "Hero: erste Akte gestempelt" });
-          }
-          return;
-        }
-        // Akteneinsicht: Erstgespräch mit Aktennummer; Aufschlagen, Blättern und Lupe meldet der
-        // Lesetisch selbst (praxis:* und nutzung), Klicks im Dialog zählen sonst nicht
-        const erstgespraech = start.closest<HTMLElement>("[data-erstgespraech]");
-        if (erstgespraech) {
-          melden("klick", { ziel: `Praxis: Erstgespräch aus Akte ${erstgespraech.dataset.erstgespraech}` });
-          nutzungZaehlen({ bereich: "Akten", aktion: `Erstgespräch aus Akte ${erstgespraech.dataset.erstgespraech}` });
-          return;
-        }
-        if (start.closest("[data-praxis-dialog], [data-akte-oeffnen], .akte__abzug, .akte__fenster")) return;
-        // Nachtmodus: Base.astro schaltet erst nach diesem Capture-Handler um, data-theme ist noch der alte Wert
-        if (start.closest("[data-modus-schalter]")) {
-          const dunkel = document.documentElement.dataset.theme === "dark";
-          nutzungZaehlen({ bereich: "Design", aktion: dunkel ? "hell geschaltet" : "dunkel geschaltet" });
-          return;
-        }
-        // Feste Klickziele mit eigenem Namen (data-klickziel="Röntgenblick: Termin mit Befund"): genau ein klick,
-        // die Nutzung meldet die Komponente selbst
-        const festesZiel = start.closest<HTMLElement>("[data-klickziel]")?.dataset.klickziel;
-        if (festesZiel) {
-          melden("klick", { ziel: festesZiel });
-          return;
-        }
-        // KI-Demos: Knöpfe und Links darin zählen die Demos selbst (nutzung, feste Aktionen). Generisch erfasst
-        // würde jeder Vorlagen- und Satzknopf ein Klickziel mit seinem Text, und Text aus Eingaben oder
-        // KI-Antworten darf nie in die Messung.
-        if (start.closest("[data-ki-demo]")) return;
-        // Problem-Schreibtisch: Seine Knöpfe zählt meldungen.ts selbst, nur wirksame (nicht die auf hängende
-        // Fenster); als Klickziel wäre jedes „OK“ ein eigenes Ereignis. Links (zum Check) zählen wie überall.
-        if (start.closest("[data-meldungen]") && !start.closest("a")) return;
-        // Was seine Nutzung selbst meldet: Ton, Neu zeichnen, Termin- und Anfrageformular
-        if (start.closest("[data-ton-schalter], [data-berge-neu], [data-termin], form[data-anfrage]")) {
-          const element = start.closest("a, button");
-          const ziel = element ? klickZiel(element) : null;
+        // Termin- und Anfrageformular melden ihre Nutzung selbst
+        if (start.closest("[data-termin], form[data-anfrage]")) {
+          const knopf = start.closest("a, button");
+          const ziel = knopf ? klickZiel(knopf) : null;
           if (ziel) melden("klick", { ziel });
           return;
         }

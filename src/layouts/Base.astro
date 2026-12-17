@@ -1,39 +1,28 @@
 ---
-import "@fontsource-variable/mona-sans/wdth.css";
-import "@fontsource/jersey-10";
-import "lenis/dist/lenis.css";
 import "../styles/global.css";
 import Kopf from "../components/Kopf.astro";
 import Fuss from "../components/Fuss.astro";
-import nachtRoh from "../styles/nacht.css?raw";
 import vorschau from "../assets/vorschau.png";
 import { kontakt } from "../data/kontakt";
-import { startseitenDaten } from "../data/strukturdaten";
 
 interface Props {
   title: string;
   description: string;
-  startseite?: boolean;
+  /** strukturierte Daten (JSON-LD) dieser Seite, siehe data/strukturdaten.ts */
+  daten?: object;
   // false nur für Seiten ohne eigene Adresse (404): ein canonical auf /404/ zeigte auf eine Seite, die es nicht
   // gibt. Stattdessen noindex, denn /404.html selbst liefert der Server mit Status 200 aus.
   kanonisch?: boolean;
   noindex?: boolean;
+  /** Ziel von „Erstgespräch vereinbaren“ im Kopf: „#kontakt“, wenn die Buchung auf derselben Seite steht */
+  kontaktZiel?: string;
 }
 
-const { title, description, startseite = false, kanonisch = true, noindex = false } = Astro.props;
+const { title, description, daten, kanonisch = true, noindex = false, kontaktZiel = "/#kontakt" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// Link-Vorschau in WhatsApp, iMessage, Telegram, LinkedIn: ein Bild für alle Seiten. Über den Import bekommt
-// es einen Hash im Namen: Ein neues Bild hat eine neue Adresse, kein Cache liefert dort ein altes aus. Telegram
-// und LinkedIn merken sich die Vorschau aber je Seite und zeigen ein neues Bild erst nach einem neuen Abruf.
+// Link-Vorschau in WhatsApp, iMessage, Telegram, LinkedIn: ein Bild für alle Seiten, ohne KI-Bild. Über den Import
+// bekommt es einen Hash im Namen: Ein neues Bild hat eine neue Adresse, kein Cache liefert dort ein altes aus.
 const vorschauUrl = new URL(vorschau.src, Astro.site);
-
-// Die dunklen Werte stehen genau einmal in nacht.css. Hier werden sie zweimal eingehängt: für die
-// Systemeinstellung, solange kein Skript gewählt hat (auch ohne JavaScript), und für data-theme.
-// Nur auf dem Bildschirm, gedruckt wird immer hell.
-const nachtBlock = nachtRoh.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[^{]*/, "").trim();
-const nachtCss =
-  `@media screen and (prefers-color-scheme: dark){:root:not([data-theme])${nachtBlock}}` +
-  `@media screen{:root[data-theme="dark"]${nachtBlock}}`;
 ---
 
 <!doctype html>
@@ -41,85 +30,15 @@ const nachtCss =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f1f1f3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1d1b2e" media="(prefers-color-scheme: dark)" />
-    <script is:inline>
-      // Darstellung hell/dunkel. Folgt der Systemeinstellung; der Schalter im Kopf gilt nur für diese
-      // Seite und speichert nichts (kein localStorage, kein sessionStorage, kein Cookie). Läuft vor
-      // dem ersten Bild, damit data-theme schon beim ersten Malen stimmt.
-      (() => {
-        const wurzel = document.documentElement;
-        const system = matchMedia("(prefers-color-scheme: dark)");
-        const ruhig = matchMedia("(prefers-reduced-motion: reduce)");
-        const FARBE = { light: "#f1f1f3", dark: "#1d1b2e" };
-        let lauf = 0;
-        let systemZuletzt = system.matches;
-
-        const anwenden = (thema) => {
-          wurzel.dataset.theme = thema;
-          for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = FARBE[thema];
-          document.querySelector("[data-modus-schalter]")?.setAttribute("aria-pressed", String(thema === "dark"));
-        };
-        const wechseln = (thema) => {
-          if (thema === wurzel.dataset.theme) return;
-          const meins = ++lauf;
-          const fertig = () => meins === lauf && wurzel.classList.remove("modus-wechsel");
-          const setzen = () => {
-            anwenden(thema);
-            document.dispatchEvent(new CustomEvent("theme", { detail: thema }));
-          };
-          wurzel.classList.add("modus-wechsel");
-          if (ruhig.matches || !document.startViewTransition || document.visibilityState !== "visible") {
-            setzen();
-            void getComputedStyle(wurzel).color; // jetzt anwenden, solange Übergänge aus sind
-            requestAnimationFrame(() => requestAnimationFrame(fertig));
-            return;
-          }
-          // Überspringt der Browser den Übergang (etwa solange ein Seitenwechsel überblendet), lehnt
-          // ready ab. Umgeschaltet wird trotzdem, finished räumt auf.
-          const uebergang = document.startViewTransition(setzen);
-          uebergang.ready.catch(() => {});
-          uebergang.finished.then(fertig, fertig);
-        };
-
-        anwenden(system.matches ? "dark" : "light");
-        system.addEventListener("change", () => {
-          systemZuletzt = system.matches;
-          wechseln(system.matches ? "dark" : "light");
-        });
-        addEventListener("pageshow", (e) => {
-          // Aus dem Zurück-Speicher des Browsers: Die Seite behält ihre Darstellung. Hat sich das
-          // System inzwischen geändert, gilt wieder das System.
-          if (!e.persisted) return;
-          wurzel.classList.remove("modus-wechsel");
-          if (system.matches !== systemZuletzt) {
-            systemZuletzt = system.matches;
-            wechseln(system.matches ? "dark" : "light");
-          }
-        });
-        // Während des Umrasterns liegt das Bild des Übergangs über der Seite, ein Klick trifft dann
-        // <html>. Liegt er auf dem Schalter (Trefferfläche 3 px über den Rand), zählt er trotzdem.
-        const aufSchalter = (e) => {
-          if (e.target instanceof Element && e.target.closest("[data-modus-schalter]")) return true;
-          if (e.target !== wurzel || !wurzel.classList.contains("modus-wechsel")) return false;
-          const r = document.querySelector("[data-modus-schalter]")?.getBoundingClientRect();
-          if (!r?.width) return false;
-          const { clientX: x, clientY: y } = e;
-          return x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 3 && y <= r.bottom + 3;
-        };
-        document.addEventListener("click", (e) => {
-          if (aufSchalter(e)) wechseln(wurzel.dataset.theme === "dark" ? "light" : "dark");
-        });
-        document.addEventListener("DOMContentLoaded", () => anwenden(wurzel.dataset.theme));
-      })();
-    </script>
+    <slot name="kopf" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {kanonisch && <link rel="canonical" href={canonical} />}
     {(noindex || !kanonisch) && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/icon-96.png" sizes="96x96" type="image/png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <Fragment set:html={`<style>${nachtCss}</style>`} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
     <meta property="og:title" content={title} />
@@ -131,38 +50,17 @@ const nachtCss =
     <meta property="og:image:height" content={String(vorschau.height)} />
     <meta property="og:image:alt" content={`${kontakt.firma}: Wachsen Sie, ohne dass Ihr Büro mitwachsen muss.`} />
     <meta name="twitter:card" content="summary_large_image" />
-    {startseite && <script type="application/ld+json" set:html={JSON.stringify(startseitenDaten(Astro.site!)).replace(/</g, "\\u003c")} />}
-    {
-      startseite && (
-        <script is:inline>
-          // Animation vorbereiten, bevor die Seite sichtbar wird. Startet das
-          // Hauptskript nicht, wird nach 2,5 s alles normal angezeigt.
-          // "stempeln" verbirgt den statischen Stempel im Hero (auch bei reduzierter
-          // Bewegung), denn mit Skript setzt ihn der Besucher selbst.
-          (function () {
-            var root = document.documentElement;
-            root.classList.add("stempeln");
-            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("bewegung");
-            setTimeout(function () {
-              if (!window.__belegGestartet) root.classList.remove("bewegung", "stempeln");
-            }, 2500);
-          })();
-        </script>
-      )
-    }
+    {daten && <script type="application/ld+json" set:html={JSON.stringify(daten).replace(/</g, "\\u003c")} />}
   </head>
   <body>
     <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
-    <Kopf />
+    <Kopf kontaktZiel={kontaktZiel} />
     <main id="inhalt">
       <slot />
     </main>
     <Fuss />
-    <div class="lochrand lochrand--l" aria-hidden="true"></div>
-    <div class="lochrand lochrand--r" aria-hidden="true"></div>
     <script>
-      import "../scripts/seite";
-      import "../scripts/buehne";
+      import "../scripts/tracking";
     </script>
   </body>
 </html>

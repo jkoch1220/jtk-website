@@ -1,4 +1,4 @@
-/* Sicherheitsprüfung mit Cloudflare Turnstile für Buchung (termin.ts) und Anfrageformular (seite.ts).
+/* Sicherheitsprüfung mit Cloudflare Turnstile für Buchung (termin.ts) und Anfrageformular (anfrage.ts).
    Der Dienst prüft das Token (Feld `turnstile`), sobald auf dem Server TURNSTILE_SECRET gesetzt ist.
    Das Skript von challenges.cloudflare.com lädt erst, wenn jemand eines der Formulare benutzt, nicht
    schon beim Seitenaufruf (siehe Datenschutz). Ohne Site-Key im Formular (data-sitekey leer) passiert
@@ -60,8 +60,8 @@ async function anzeigen(formular: HTMLFormElement, w: Widget): Promise<void> {
       sitekey: w.ort.dataset.sitekey,
       action: formular.dataset.turnstileAktion,
       language: "de",
-      // Folgt der Darstellung dieser Seite (auch einer Wahl im Kopf), nicht nur dem System
-      theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+      // Die Seite gibt es nur hell, auch wenn das System dunkel eingestellt ist
+      theme: "light",
       // Nur sichtbar, wenn Cloudflare wirklich nachfragen muss
       appearance: "interaction-only",
       callback: (token: string) => tokenSetzen(w, token),

@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import ZeitfresserCheck from "../components/ZeitfresserCheck.astro";
+import Anfrage from "../components/Anfrage.astro";
+import { seiten } from "../data/seiten";
+import { unterseitenDaten } from "../data/strukturdaten";
+
+const daten = unterseitenDaten(Astro.site!, {
+  pfad: "/zeitfresser-check/",
+  name: "Zeitfresser-Check",
+  beschreibung: seiten.check.description,
+});
+---
+
+<Base title={seiten.check.title} description={seiten.check.description} daten={daten} kontaktZiel="#kontakt">
+  <ZeitfresserCheck />
+  {/* Im div, nicht direkt in main: sonst zählte die Statistik diese Seite in der Zeile „Kontakt“ der Startseite mit */}
+  <div><Anfrage /></div>
+</Base>

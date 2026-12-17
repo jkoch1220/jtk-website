@@ -1,0 +1,125 @@
+---
+import { getImage } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import ProjektBild from "../../components/ProjektBild.astro";
+import { projekte, type Projekt } from "../../data/projekte";
+import { seiten } from "../../data/seiten";
+import { unterseitenDaten } from "../../data/strukturdaten";
+
+export const getStaticPaths = () => projekte.map((p) => ({ params: { id: p.id }, props: { p } }));
+const { p } = Astro.props as { p: Projekt };
+
+const SEITE: Record<string, keyof typeof seiten> = {
+  tennismehl: "tennismehl",
+  "immobilienverwaltung-koch": "koch",
+  saalzentrum: "saalzentrum",
+};
+const meta = seiten[SEITE[p.id]];
+const hauptbild = await getImage({ src: p.bild.src, width: 1200, format: "webp", quality: 80 });
+const daten = unterseitenDaten(Astro.site!, {
+  pfad: `/projekte/${p.id}/`,
+  name: p.name,
+  beschreibung: meta.description,
+  bild: hauptbild.src,
+});
+---
+
+<Base title={meta.title} description={meta.description} daten={daten}>
+  <div class="innen seitenkopf">
+    <nav class="pfad" aria-label="Brotkrumen">
+      <a href="/#projekte">Alle Projekte</a>
+    </nav>
+    <p class="projekt__herkunft"><strong>{p.name}</strong> · {p.beziehung}</p>
+    <h1 style="margin-top: 12px">{p.titel}</h1>
+    <p class="einleitung">{p.einleitung}</p>
+    <ul class="zahlen">
+      {
+        p.zahlen.map((z) => (
+          <li>
+            <span class="zahlen__wert">{z.wert}</span>
+            <span class="zahlen__text">{z.genau ?? z.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="innen projektseite">
+    {
+      p.punkte.map((k, i) => (
+        <section class="punkt raster" aria-labelledby={`punkt-${i + 1}`}>
+          <div class="sp-links">
+            <h2 class="punkt__titel" id={`punkt-${i + 1}`}>{k.titel}</h2>
+            <p class="punkt__text">{k.text}</p>
+          </div>
+          {k.bilder && (
+            <div class="sp-rechts punkt__bilder">
+              {k.bilder.map((b) => (
+                <ProjektBild bild={b} breit={655} />
+              ))}
+            </div>
+          )}
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="innen abschnitt">
+    <div class="kasten projekt__schluss">
+      <h2>Läuft in Ihrem Büro etwas Ähnliches von Hand?</h2>
+      <p class="leise">Im Erstgespräch klären wir in 15 Minuten, ob sich ein Projekt lohnt. Kostenlos, per Google Meet oder am Telefon.</p>
+      <div class="knopfzeile">
+        <a class="knopf" href="/#kontakt">Erstgespräch vereinbaren</a>
+        <a href="/#projekte">Alle Projekte</a>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .projektseite {
+    display: grid;
+  }
+
+  .punkt {
+    padding-block: 48px;
+    border-top: 1px solid var(--linie);
+  }
+
+  .punkt__titel {
+    font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+    line-height: 1.25;
+  }
+
+  .punkt__text {
+    max-width: 34em;
+    margin-top: 16px;
+  }
+
+  .punkt__bilder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .punkt__bilder > :global(.aufnahme) {
+    flex: 1 1 260px;
+  }
+
+  .projekt__schluss {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .projekt__schluss p {
+    max-width: 34em;
+  }
+
+  @media (min-width: 960px) {
+    .punkt {
+      padding-block: 64px;
+    }
+  }
+</style>

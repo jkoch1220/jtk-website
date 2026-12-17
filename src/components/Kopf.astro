@@ -1,52 +1,52 @@
 ---
+// Kopf: Wortmarke, vier Abschnitte, ein Handlungsaufruf. Auf dem Handy liegt die Navigation in einem Popover
+// (popovertarget, ohne eigenes Skript zu öffnen und zu schließen); ab 960 px steht sie offen im Kopf.
+// Die Klasse „kopf__kontakt“ zählt die Statistik als Klick auf den Handlungsaufruf: nicht umbenennen.
+interface Props {
+  kontaktZiel?: string;
+}
+const { kontaktZiel = "/#kontakt" } = Astro.props;
+
 const links = [
-  { href: "/#check", text: "Zeitfresser-Check" },
-  { href: "/#leistungen", text: "Ihr Betrieb danach" },
-  { href: "/#ueber-mich", text: "Ihr Ansprechpartner" },
-  // Erst ab 1320 px: Mit fünf Links passt der Kopf sonst nicht in eine Zeile
-  { href: "/#ausprobieren", text: "Ausprobieren", breit: true },
-  { href: "/#ablauf", text: "Ihr Weg" },
+  { href: "/#leistungen", text: "Leistungen" },
+  { href: "/#projekte", text: "Projekte" },
+  { href: "/#ablauf", text: "Zusammenarbeit" },
+  { href: "/#ueber-mich", text: "Über mich" },
 ];
 ---
 
 <header class="kopf">
   <div class="innen kopf__innen">
-    <a class="marke" href="/"><strong>JTK</strong> Consulting</a>
-    <nav class="kopf__nav" aria-label="Hauptnavigation">
+    <a class="marke" href="/">JTK Consulting</a>
+    <button type="button" class="kopf__menueknopf" popovertarget="menue" data-menueknopf>Menü</button>
+    <nav class="menue" id="menue" popover aria-label="Hauptnavigation">
       <ul>
         {
           links.map((link) => (
-            <li class:list={["nav-optional", { "nav-breit": link.breit }]}>
-              <a href={link.href}>{link.text}</a>
+            <li>
+              <a class="menue__link" href={link.href}>
+                {link.text}
+              </a>
             </li>
           ))
         }
-        <li>
-          <a class="kopf__kontakt" href="/#kontakt">
-            Erstgespräch<span class="kopf__lang">&nbsp;vereinbaren</span>
-          </a>
-        </li>
       </ul>
+      <a class="knopf knopf--klein kopf__kontakt" href={kontaktZiel}>Erstgespräch vereinbaren</a>
     </nav>
-    {/* hidden: klang.ts schaltet frei, wenn der Browser Ton erzeugen kann. Ohne Skript verspricht der
-        Knopf nichts. Gedrückt = Ton an: Schallbögen statt Kreuz. */}
-    <button type="button" class="ton-schalter" data-ton-schalter aria-pressed="false" hidden>
-      <span class="sr-only">Ton</span>
-      <svg class="ton-symbol" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-        <path d="M1 4h3v4H1zM4 3h1v6H4zM5 2h1v8H5zM6 1h1v10H6z" />
-        <path
-          class="ton-symbol__wellen"
-          d="M8 4h1v1H8zM9 5h1v2H9zM8 7h1v1H8zM9 2h1v1H9zM10 3h1v1h-1zM11 4h1v4h-1zM10 8h1v1h-1zM9 9h1v1H9z"
-        />
-        <path class="ton-symbol__aus" d="M8 4h1v1H8zM11 4h1v1h-1zM9 5h2v2H9zM8 7h1v1H8zM11 7h1v1h-1z" />
-      </svg>
-    </button>
-    <button type="button" class="modus-schalter" data-modus-schalter aria-pressed="false">
-      <span class="sr-only">Dunkelmodus</span>
-      <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-        <path d="M3 1h2v1H3zM2 2h2v1H2zM1 3h3v3H1zM1 6h4v1H1zM1 7h5v1H1zM1 8h7v1H1zM10 8h1v1h-1zM2 9h8v1H2zM3 10h6v1H3z" />
-        <path class="modus-schalter__sterne" d="M9 1h1v1H9zM8 2h3v1H8zM9 3h1v1H9zM11 5h1v1h-1z" />
-      </svg>
-    </button>
   </div>
 </header>
+
+<script>
+  // Popover schließen, sobald ein Link darin gewählt ist (Sprung auf derselben Seite schließt es sonst nicht),
+  // und die Beschriftung des Knopfs mitführen
+  const menue = document.getElementById("menue");
+  const knopf = document.querySelector<HTMLButtonElement>("[data-menueknopf]");
+  if (menue && knopf && "showPopover" in menue) {
+    menue.addEventListener("click", (event) => {
+      if ((event.target as Element).closest("a") && menue.matches(":popover-open")) menue.hidePopover();
+    });
+    menue.addEventListener("toggle", (event) => {
+      knopf.textContent = (event as ToggleEvent).newState === "open" ? "Schließen" : "Menü";
+    });
+  }
+</script>

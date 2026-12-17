@@ -1,0 +1,51 @@
+---
+// Ein Projektbild: echter Ausschnitt einer Aufnahme, auf schmalen Bildschirmen mit eigenem Zuschnitt. Nur Zuschnitt
+// und Verkleinerung, keine Bearbeitung. Liegt auf hellgrauer Fläche mit feiner Linie, weil viele Aufnahmen weiß sind.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { Aufnahme } from "../data/projekte";
+
+interface Props {
+  bild: Aufnahme;
+  /** größte Anzeigebreite des Bildes ab 960 px Fensterbreite */
+  breit?: number;
+  /** fester Rahmen 4:3 ab 960 px, Aufnahme darin ganz sichtbar (Startseite) */
+  fest?: boolean;
+  sofort?: boolean;
+}
+
+const { bild, breit = 712, fest = false, sofort = false } = Astro.props;
+const anzeige = Math.min(breit, bild.maxBreite ?? breit);
+// Fläche mit 16 px Innenabstand im Rand von 20 bis 48 px
+const schmal = bild.maxBreite ? `min(${bild.maxBreite - 32}px, 100vw - 72px)` : "calc(100vw - 72px)";
+
+// Maße über clone lesen: Jeder andere Zugriff auf das importierte Bild legt das Original mit in den Build
+const masse = (m: ImageMetadata) => (m as ImageMetadata & { clone?: ImageMetadata }).clone ?? m;
+async function satz(src: ImageMetadata, wunsch: number[]) {
+  const { width, height } = masse(src);
+  const breiten = [...new Set(wunsch.map((b) => Math.min(Math.round(b), width)))].sort((a, b) => a - b);
+  const bilder = await Promise.all(breiten.map((b) => getImage({ src, width: b, format: "webp", quality: 80 })));
+  return { srcset: bilder.map((b, i) => `${b.src} ${breiten[i]}w`).join(", "), src: bilder.at(-1)!.src, width, height };
+}
+const gross = await satz(bild.src, bild.mobil ? [anzeige, anzeige * 2] : [340, 680, anzeige, anzeige * 2]);
+const klein = bild.mobil && (await satz(bild.mobil, [340, 680, 1020]));
+---
+
+<figure class:list={["aufnahme", { "aufnahme--fest": fest }]} style={bild.maxBreite ? `max-width:${bild.maxBreite}px` : undefined}>
+  <div class="aufnahme__flaeche">
+    <picture>
+      {klein && <source media="(max-width: 959px)" srcset={klein.srcset} sizes={schmal} width={klein.width} height={klein.height} />}
+      <img
+        src={gross.src}
+        srcset={gross.srcset}
+        sizes={`(max-width: 959px) ${schmal}, ${anzeige}px`}
+        width={gross.width}
+        height={gross.height}
+        alt={bild.alt}
+        loading={sofort ? "eager" : "lazy"}
+        decoding="async"
+      />
+    </picture>
+  </div>
+  <figcaption class="bildunterschrift">{bild.unterschrift} · {bild.hinweis}</figcaption>
+</figure>

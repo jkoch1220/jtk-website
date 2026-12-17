@@ -1,11 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import { kontakt } from "../data/kontakt";
+import { seiten } from "../data/seiten";
 ---
 
-<Base title="Datenschutz | JTK Consulting" description="Datenschutzerklärung von JTK Consulting, Düsseldorf.">
-  <section class="innen">
-    <div class="recht">
+<Base title={seiten.datenschutz.title} description={seiten.datenschutz.description}>
+  <div class="innen seitenkopf">
+    <article class="rechtstext">
       <h1>Datenschutz</h1>
 
       <p>
@@ -590,6 +591,6 @@ import { kontakt } from "../data/kontakt";
       {/* Ist kein Schlüssel für ElevenLabs gesetzt, bietet die Seite die künstlich erzeugte Stimme nicht an; der
           Abschnitt „Vorlesen“ bleibt trotzdem richtig, nennt dann aber einen Dienst, der nicht läuft. */}
       <p><em>Stand: November 2026</em></p>
-    </div>
-  </section>
+    </article>
+  </div>
 </Base>

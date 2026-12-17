@@ -1,13 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
+import { seiten } from "../data/seiten";
 ---
 
-<Base title="Seite nicht gefunden | JTK Consulting" description="Diese Seite gibt es nicht." kanonisch={false}>
-  <section class="innen">
-    <div class="recht">
-      <h1>Diese Seite gibt es nicht.</h1>
-      <p>Vielleicht hat sich die Adresse geändert. Auf der Startseite finden Sie alles Wichtige.</p>
-      <p><a class="knopf" href="/">Zur Startseite</a></p>
+<Base title={seiten.fehler.title} description={seiten.fehler.description} kanonisch={false}>
+  <div class="innen seitenkopf">
+    <h1>Diese Seite gibt es nicht.</h1>
+    <p class="einleitung">Vielleicht hat sich die Adresse geändert. Auf der Startseite finden Sie Leistungen, Projekte und das Erstgespräch.</p>
+    <div class="knopfzeile hero__aktion">
+      <a class="knopf" href="/">Zur Startseite</a>
+      <a href="/#projekte">Projekte ansehen</a>
     </div>
-  </section>
+  </div>
 </Base>

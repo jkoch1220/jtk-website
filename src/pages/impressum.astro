@@ -1,11 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
 import { kontakt } from "../data/kontakt";
+import { seiten } from "../data/seiten";
 ---
 
-<Base title="Impressum | JTK Consulting" description="Impressum von JTK Consulting, Düsseldorf.">
-  <section class="innen">
-    <div class="recht">
+<Base title={seiten.impressum.title} description={seiten.impressum.description}>
+  <div class="innen seitenkopf">
+    <article class="rechtstext">
       <h1>Impressum</h1>
 
       <h2>Angaben gemäß § 5 DDG</h2>
@@ -64,9 +65,9 @@ import { kontakt } from "../data/kontakt";
       <h2>Urheberrecht und Bildnachweise</h2>
       <p>
         Texte, Grafiken und Illustrationen dieser Seite habe ich selbst erstellt. Ihre Nutzung
-        außerhalb dieser Seite bedarf meiner Zustimmung. Die Schriften Mona Sans und Jersey 10
-        stehen unter der SIL Open Font License.
+        außerhalb dieser Seite bedarf meiner Zustimmung. Drei Bilder auf der Startseite sind mit KI erzeugt und am Bild
+        als „KI-generiert“ gekennzeichnet. Die Schrift Mona Sans steht unter der SIL Open Font License.
       </p>
-    </div>
-  </section>
+    </article>
+  </div>
 </Base>

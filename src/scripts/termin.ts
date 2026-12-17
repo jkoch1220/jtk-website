@@ -1,16 +1,15 @@
 /* Terminbuchung im Kontaktfenster (components/Anfrage.astro).
    Holt freie Zeiten aus dem Website-Dienst (GET {ziel}/frei) und bucht per POST {ziel}. Der Dienst
    prüft alles noch einmal und trägt den Termin in den Google-Kalender ein (Vertrag: website-dienst/API.md
-   im Portal-Repo). Liefert er keine Zeiten, bleibt alles beim Anfrageformular aus seite.ts: Umschalter
+   im Portal-Repo). Liefert er keine Zeiten, bleibt alles beim Anfrageformular aus anfrage.ts: Umschalter
    und Buchung bleiben unsichtbar. Nichts wird im Browser gespeichert.
    Für die Statistik meldet die Buchung ihre Schritte (nutzung.ts, Bereich „Termin“); die Namen der
    Trichterschritte stehen auch im Dienst (TERMIN_SCHRITTE in statistik.ts). Nie Feldinhalte. */
 
 import { aufrufId, seitenStart } from "./tracking";
 import { turnstileToken, turnstileVorbereiten, turnstileZuruecksetzen } from "./turnstile";
-import { spiele } from "./klang";
 import { nutzung } from "./nutzung";
-import { blockEinsetzen, quelleVon } from "./vorbelegen";
+import { blockEinsetzen } from "./vorbelegen";
 
 type TerminOrt = "meet" | "telefon";
 type FreieZeit = { start: number; label: string };
@@ -38,7 +37,7 @@ const ZEITLIMIT_MS = 8000;
 const MINDESTDAUER_MS = 3200;
 // Wie der Dienst (TELEFON_ZIFFERN_MIN in website-dienst/src/oeffentlich/termine.ts)
 const TELEFON_ZIFFERN_MIN = 6;
-// Wie der Server und das Anfrageformular in seite.ts
+// Wie der Server und das Anfrageformular in anfrage.ts
 const emailMuster = /^[\p{L}\p{N}._+'-]+@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+[\p{L}\p{N}-]{2,}$/u;
 
 const datumLang = new Intl.DateTimeFormat("de-DE", {
@@ -130,7 +129,7 @@ function terminEinrichten(): void {
     modus = neu;
     reiter.forEach((r) => r.setAttribute("aria-pressed", String(r.dataset.terminModus === neu)));
     bereich.hidden = neu !== "termin";
-    // Nach dem Absenden zeigt seite.ts den Dank statt des Formulars, das bleibt so
+    // Nach dem Absenden zeigt anfrage.ts den Dank statt des Formulars, das bleibt so
     anfrage.hidden = neu !== "nachricht" || !(anfrageDanke?.hidden ?? true);
     if (fokus) {
       const erstes =
@@ -141,7 +140,7 @@ function terminEinrichten(): void {
     }
   };
 
-  // Hat seite.ts die Anfrage verschickt, gibt es nichts mehr umzuschalten
+  // Hat anfrage.ts die Anfrage verschickt, gibt es nichts mehr umzuschalten
   let anfrageGesendet = false;
   if (anfrageDanke) {
     new MutationObserver(() => {
@@ -421,7 +420,6 @@ function terminEinrichten(): void {
       const daten = (await antwort.json().catch(() => null)) as BuchungAntwort | null;
       if (antwort.ok) {
         nutzung("Termin", "gebucht");
-        spiele("erfolg");
         erfolg(daten?.termin?.start ?? start, daten?.termin?.ort ?? gewaehlterOrt, daten?.termin?.meetLink ?? null);
         return;
       }
@@ -433,7 +431,6 @@ function terminEinrichten(): void {
       if (antwort.status === 409) {
         gewaehlterStart = 0;
         const nochWas = await laden();
-        spiele("achtung");
         statusSetzen(meldung || "Dieser Termin ist gerade vergeben worden – bitte wählen Sie einen anderen.");
         if (nochWas) {
           zeitenTitel.focus();
@@ -446,7 +443,6 @@ function terminEinrichten(): void {
           zumFormular.focus();
         }
       } else if (antwort.status === 400 && meldung) {
-        spiele("stopp");
         statusSetzen(meldung);
         const betroffen = feldZurMeldung(meldung);
         if (betroffen) {
@@ -455,11 +451,9 @@ function terminEinrichten(): void {
           fokus.focus();
         }
       } else if (antwort.status === 429) {
-        spiele("stopp");
         statusSetzen(meldung || "Gerade kommen zu viele Buchungen an.");
         auswegZeigen("Schreiben Sie mir stattdessen eine Nachricht, ich melde mich mit einem Termin.");
       } else {
-        spiele("stopp");
         statusSetzen("Die Buchung hat nicht geklappt.");
         auswegZeigen(
           meldung || "Die Terminbuchung ist gerade nicht erreichbar – bitte schreiben Sie mir über das Formular.",
@@ -467,7 +461,6 @@ function terminEinrichten(): void {
       }
     } catch {
       nutzung("Termin", "Verbindung gescheitert");
-      spiele("stopp");
       statusSetzen("Die Buchung hat nicht geklappt, vielleicht ist die Verbindung weg.");
       auswegZeigen("Schreiben Sie mir stattdessen eine Nachricht, ich melde mich mit einem Termin.");
     } finally {
@@ -485,7 +478,6 @@ function terminEinrichten(): void {
     const fehler = pruefen();
     if (fehler) {
       nutzung("Termin", `Hinweis: ${fehlerName(fehler)} fehlt oder stimmt nicht`);
-      spiele("ding");
       fehler.focus();
       return;
     }
@@ -509,17 +501,14 @@ function terminEinrichten(): void {
     nutzung("Termin", `Feld „${FELDNAMEN[feldName]}“ begonnen`);
   });
 
-  // Ergebnis aus dem Zeitfresser-Check oder Befund aus dem Röntgenblick (vorbelegen.ts): seite.ts füllt das
-  // Formular, hier dasselbe für die Buchung; ein neuer Block ersetzt nur den alten derselben Quelle
+  // Ergebnis aus dem Zeitfresser-Check (vorbelegen.ts): anfrage.ts füllt das Formular, hier dasselbe für die
+  // Buchung; ein neuer Block ersetzt nur den alten
   window.addEventListener("anfrage:vorbelegen", (event) => {
     const block = (event as CustomEvent<string>).detail;
     if (typeof block !== "string" || !block) return;
     nachricht.value = blockEinsetzen(nachricht.value, block);
-    // Der Knopf im Röntgenblick verspricht den Kalender: zur Buchung wechseln, wenn es sie gibt. Ohne
-    // nutzung("Termin", …): Jeder „Termin: …“-Schlüssel zählt im Dienst als angefangene Buchung.
-    if (quelleVon(block) === "roentgen" && !gebucht && !anfrageGesendet && !umschalter.hidden) modusSetzen("termin");
     if (modus !== "termin" || gebucht) return;
-    // seite.ts scrollt zum Kontakt und will danach ins (hier verborgene) Formular; stattdessen zum Tag
+    // anfrage.ts scrollt zum Kontakt und will danach ins (hier verborgene) Formular; stattdessen zum Tag
     let erledigt = false;
     const fokus = () => {
       if (erledigt) return;

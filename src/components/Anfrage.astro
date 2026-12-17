@@ -1,258 +1,235 @@
 ---
-// StoryBrand: direkter Handlungsaufruf. Zwei Wege im selben Fenster:
-//  - Termin direkt buchen: freie Zeiten aus dem Website-Dienst (GET /api/termine/frei), Buchung per
-//    POST /api/termine, der Termin steht sofort im Google-Kalender. Logik in scripts/termin.ts.
-//    Liefert der Dienst keine Zeiten (aus, Kalender nicht verbunden, Fehler), bleibt der Umschalter
-//    unsichtbar und es gibt nur das Formular. Spam-Schutz per Cloudflare Turnstile (scripts/turnstile.ts),
-//    das Skript lädt erst beim ersten Fokus im Buchungsformular.
-//  - Nachricht schreiben: das Formular sendet als JSON an die Koch-Plattform (/api/anfrage bzw.
-//    PUBLIC_ANFRAGE_URL, siehe data/kontakt.ts). Ist die Adresse leer, öffnet es das E-Mail-Programm
-//    mit der fertigen Nachricht. Logik in scripts/seite.ts.
-import Fenster from "./Fenster.astro";
-import Rand from "./Rand.astro";
+// Kontakt: zwei Wege im selben Kasten.
+//  - Termin buchen: freie Zeiten aus dem Website-Dienst (GET /api/termine/frei), Buchung per POST /api/termine, der
+//    Termin steht sofort im Google-Kalender. Logik in scripts/termin.ts. Liefert der Dienst keine Zeiten, bleibt der
+//    Umschalter unsichtbar und es gibt nur das Formular. Spam-Schutz per Cloudflare Turnstile (scripts/turnstile.ts),
+//    das Skript lädt erst beim ersten Fokus.
+//  - Nachricht schreiben: das Formular sendet als JSON an die Koch-Plattform (/api/anfrage bzw. PUBLIC_ANFRAGE_URL,
+//    siehe data/kontakt.ts). Ist die Adresse leer, öffnet es das E-Mail-Programm. Logik in scripts/anfrage.ts.
+// Alle data-Attribute, ids und Feldnamen lesen die Skripte und der Dienst: nicht umbenennen. id="kontakt" verlinken
+// auch die Mails des Dienstes (/#kontakt).
 import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from "../data/kontakt";
 ---
 
-<section class="kontakt" id="kontakt" aria-labelledby="kontakt-titel">
-  <div class="bogen band--nacht-ruhig">
-    <Rand nr="09" titel="Erstgespräch" />
-    <div class="satz">
-      <p class="kicker" aria-hidden="true">09 · Erstgespräch</p>
-      <h2 id="kontakt-titel">Ihr Betrieb kann wachsen. Ihr Büro muss es nicht.</h2>
-      <div class="kontakt__kopf">
-        <p class="kontakt__erklaerung">
-          Jeder Tag, an dem das Büro von Hand läuft, kostet Sie Zeit, die Ihnen für Kunden und Wachstum fehlt. In
-          einem kostenlosen 15-Minuten-Gespräch finden wir heraus, wo Sie anfangen sollten, per Google Meet oder am
-          Telefon. Die Ansatzpunkte gehören Ihnen, ob Sie danach mit mir weitermachen oder nicht.
+<section class="abschnitt abschnitt--flaeche kontakt" id="kontakt" aria-labelledby="kontakt-titel">
+  <div class="innen raster">
+    <div class="sp-links">
+      <h2 id="kontakt-titel">Erstgespräch vereinbaren</h2>
+      <div class="text kontakt__text">
+        <p>
+          15 Minuten, kostenlos, per Google Meet oder am Telefon. Sie schildern, wo im Büro Zeit verloren geht. Danach
+          wissen Sie, ob sich ein Projekt lohnt und wo Sie anfangen sollten.
         </p>
-        <div class="kontakt__wege">
-          <p>Lieber direkt?</p>
-          <div class="kontakt__mail">
+      </div>
+      <dl class="kontakt__wege">
+        <div class="kontakt__weg">
+          <dt>Telefon</dt>
+          <dd><a href={kontakt.telefonLink}>{kontakt.telefonAnzeige}</a></dd>
+        </div>
+        <div class="kontakt__weg">
+          <dt>E-Mail</dt>
+          <dd>
             <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a>
-            <button class="leise-knopf" type="button" data-kopiere={kontakt.email}>Adresse kopieren</button>
+            <button class="textknopf" type="button" data-kopiere={kontakt.email}>Adresse kopieren</button>
+          </dd>
+        </div>
+        <div class="kontakt__weg">
+          <dt>Ort</dt>
+          <dd class="kontakt__ort">{kontakt.ort}, für Betriebe in ganz NRW</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="sp-rechts kasten">
+      <div class="umschalter" role="group" aria-label="Wie möchten Sie Kontakt aufnehmen?" data-termin-umschalter hidden>
+        <button type="button" class="umschalter__reiter" data-termin-modus="termin" aria-pressed="true">Termin buchen</button>
+        <button type="button" class="umschalter__reiter" data-termin-modus="nachricht" aria-pressed="false">
+          Nachricht schreiben
+        </button>
+      </div>
+
+      <div class="termin" data-termin data-ziel={terminUrl} hidden>
+        <form data-termin-formular data-turnstile-aktion="termin" novalidate>
+          <div class="termin__schritt" role="group" aria-labelledby="t-tage-titel">
+            <p class="termin__titel" id="t-tage-titel">Tag wählen</p>
+            <div class="termin__tage" data-termin-tage data-gesehen="Termin: Zeiten angezeigt"></div>
           </div>
-          {kontakt.telefonAnzeige && <a href={kontakt.telefonLink}>{kontakt.telefonAnzeige}</a>}
-          <p class="kontakt__ort">{kontakt.ort}, für Unternehmen in ganz NRW</p>
+
+          <div class="termin__schritt" role="group" aria-labelledby="t-zeiten-titel">
+            <p class="termin__titel" id="t-zeiten-titel" tabindex="-1" data-termin-zeiten-titel>Uhrzeit wählen</p>
+            <div class="termin__zeiten" data-termin-zeiten></div>
+            <p class="feld__hilfe" data-termin-dauer>Das Gespräch dauert 15 Minuten, Uhrzeiten in deutscher Zeit.</p>
+          </div>
+
+          <div class="felder">
+            <div class="feld">
+              <label for="t-name">Name</label>
+              <input id="t-name" name="name" type="text" autocomplete="name" maxlength="200" required />
+            </div>
+            <div class="feld">
+              <label for="t-firma">Firma <span class="optional">(optional)</span></label>
+              <input id="t-firma" name="firma" type="text" autocomplete="organization" maxlength="200" />
+            </div>
+            <div class="feld">
+              <label for="t-email">E-Mail</label>
+              <input id="t-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+            </div>
+            <div class="feld">
+              <label for="t-telefon">Telefon <span class="optional" data-termin-telefon-optional>(optional)</span></label>
+              <input id="t-telefon" name="telefon" type="tel" autocomplete="tel" maxlength="60" />
+            </div>
+            <fieldset class="feld feld--breit termin__orte" data-termin-orte>
+              <legend>Wie sprechen wir?</legend>
+              <label class="termin__ort" data-termin-ort="meet">
+                <input type="radio" name="ort" value="meet" checked />
+                <span>Google Meet</span>
+              </label>
+              <label class="termin__ort" data-termin-ort="telefon">
+                <input type="radio" name="ort" value="telefon" />
+                <span>Telefon, ich rufe Sie an</span>
+              </label>
+            </fieldset>
+            <div class="feld feld--breit">
+              <label for="t-nachricht">Worum geht es? <span class="optional">(optional)</span></label>
+              <textarea id="t-nachricht" name="nachricht" rows="4" maxlength="5000"></textarea>
+              <p class="feld__hilfe">Ein, zwei Sätze reichen.</p>
+            </div>
+            <div class="honig" aria-hidden="true">
+              <label for="t-website">Website</label>
+              <input id="t-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+          </div>
+
+          {turnstileSiteKey && <div class="pruefung" data-turnstile data-sitekey={turnstileSiteKey}></div>}
+
+          <p class="formular__hinweis">
+            Den Termin trage ich in meinen Google-Kalender ein. Sie bekommen eine Bestätigung und eine Kalendereinladung
+            per Mail. Mehr dazu unter <a href="/datenschutz/">Datenschutz</a>.
+          </p>
+
+          <div class="termin__ausweg" data-termin-ausweg hidden>
+            <p data-termin-ausweg-text></p>
+            <button type="button" class="knopf knopf--zweit knopf--klein" data-termin-zum-formular>Nachricht schreiben</button>
+          </div>
+
+          <div class="formular__knoepfe">
+            <button type="submit" class="knopf" data-termin-buchen>Termin buchen</button>
+          </div>
+        </form>
+
+        <div class="danke" data-termin-danke hidden tabindex="-1">
+          <p class="danke__titel">Ihr Erstgespräch ist gebucht.</p>
+          <p class="danke__zeit" data-termin-danke-zeit></p>
+          <p data-termin-danke-ort></p>
+          <p>Bestätigung und Kalendereinladung kommen per Mail an <span data-termin-danke-mail></span>.</p>
+          <p class="feld__hilfe">Passt es doch nicht? Antworten Sie einfach auf die Bestätigung.</p>
         </div>
       </div>
 
-      <Fenster titel="Neue Anfrage" class="kontakt__formular">
-        <div class="termin__umschalter" role="group" aria-label="Wie möchten Sie Kontakt aufnehmen?" data-termin-umschalter hidden>
-          <button type="button" class="termin__reiter" data-termin-modus="termin" aria-pressed="true">
-            Termin direkt buchen
-          </button>
-          <button type="button" class="termin__reiter" data-termin-modus="nachricht" aria-pressed="false">
-            Nachricht schreiben
-          </button>
-        </div>
-
-        <div class="termin" data-termin data-ziel={terminUrl} hidden>
-          <form data-termin-formular data-turnstile-aktion="termin" novalidate>
-            <div class="termin__schritt" role="group" aria-labelledby="t-tage-titel">
-              <p class="termin__schritt-titel" id="t-tage-titel">Tag wählen</p>
-              <div class="termin__tage" data-termin-tage data-gesehen="Termin: Zeiten angezeigt"></div>
-            </div>
-
-            <div class="termin__schritt" role="group" aria-labelledby="t-zeiten-titel">
-              <p class="termin__schritt-titel" id="t-zeiten-titel" tabindex="-1" data-termin-zeiten-titel>
-                Uhrzeit wählen
-              </p>
-              <div class="termin__zeiten" data-termin-zeiten></div>
-              <p class="feld__hilfe" data-termin-dauer>Das Gespräch dauert 15 Minuten, Uhrzeiten in deutscher Zeit.</p>
-            </div>
-
-            <div class="anfrage__felder">
-              <div class="feld">
-                <label for="t-name">Name</label>
-                <input id="t-name" name="name" type="text" autocomplete="name" maxlength="200" required />
-              </div>
-              <div class="feld">
-                <label for="t-firma">Firma <span class="optional">(optional)</span></label>
-                <input id="t-firma" name="firma" type="text" autocomplete="organization" maxlength="200" />
-              </div>
-              <div class="feld">
-                <label for="t-email">E-Mail</label>
-                <input id="t-email" name="email" type="email" autocomplete="email" maxlength="254" required />
-              </div>
-              <fieldset class="feld termin__orte" data-termin-orte>
-                <legend>Wie sprechen wir?</legend>
-                <label class="termin__ort" data-termin-ort="meet">
-                  <input type="radio" name="ort" value="meet" checked />
-                  <span>Google Meet</span>
-                </label>
-                <label class="termin__ort" data-termin-ort="telefon">
-                  <input type="radio" name="ort" value="telefon" />
-                  <span>Telefon, ich rufe Sie an</span>
-                </label>
-              </fieldset>
-              <div class="feld">
-                <label for="t-telefon">
-                  Telefon <span class="optional" data-termin-telefon-optional>(optional)</span>
-                </label>
-                <input id="t-telefon" name="telefon" type="tel" autocomplete="tel" maxlength="60" />
-              </div>
-              <div class="feld feld--breit">
-                <label for="t-nachricht">Worum geht es? <span class="optional">(optional)</span></label>
-                <textarea id="t-nachricht" name="nachricht" rows="4" maxlength="5000"></textarea>
-                <p class="feld__hilfe">Ein, zwei Sätze reichen. Das Ergebnis aus dem Zeitfresser-Check oder der Befund aus dem Röntgenblick landet hier von selbst.</p>
-              </div>
-              <div class="honig" aria-hidden="true">
-                <label for="t-website">Website</label>
-                <input id="t-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-              </div>
-            </div>
-
-            {turnstileSiteKey && <div data-turnstile data-sitekey={turnstileSiteKey}></div>}
-
-            <p class="anfrage__hinweis">
-              Den Termin trage ich in meinen Google-Kalender ein, Sie bekommen eine Bestätigung und eine
-              Kalendereinladung per Mail. Mehr dazu unter <a href="/datenschutz/">Datenschutz</a>.
-            </p>
-
-            <div class="termin__ausweg" data-termin-ausweg hidden>
-              <p data-termin-ausweg-text></p>
-              <button type="button" class="retro-knopf" data-termin-zum-formular>Nachricht schreiben</button>
-            </div>
-
-            <div class="anfrage__knoepfe">
-              <button type="submit" class="retro-knopf retro-knopf--voll" data-termin-buchen>
-                Termin verbindlich buchen
-              </button>
-            </div>
-          </form>
-
-          <div class="anfrage__danke" data-termin-danke hidden tabindex="-1">
-            <p class="anfrage__danke-titel">Ihr Erstgespräch ist gebucht.</p>
-            <p class="termin__danke-zeit" data-termin-danke-zeit></p>
-            <p data-termin-danke-ort></p>
-            <p>Bestätigung und Kalendereinladung kommen per Mail an <span data-termin-danke-mail></span>.</p>
-            <p class="feld__hilfe">Passt es doch nicht? Antworten Sie einfach auf die Bestätigung.</p>
+      <form data-anfrage data-email={kontakt.email} data-betreff={mailBetreff} data-ziel={anfrageUrl} data-turnstile-aktion="anfrage" novalidate>
+        <div class="felder">
+          <div class="feld">
+            <label for="a-name">Name</label>
+            <input id="a-name" name="name" type="text" autocomplete="name" maxlength="200" required />
+          </div>
+          <div class="feld">
+            <label for="a-firma">Firma <span class="optional">(optional)</span></label>
+            <input id="a-firma" name="firma" type="text" autocomplete="organization" maxlength="200" />
+          </div>
+          <div class="feld">
+            <label for="a-email">E-Mail</label>
+            <input id="a-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+          </div>
+          <div class="feld">
+            <label for="a-telefon">Telefon <span class="optional">(optional)</span></label>
+            <input id="a-telefon" name="telefon" type="tel" autocomplete="tel" maxlength="60" />
+          </div>
+          <div class="feld feld--breit">
+            <label for="a-nachricht">Worum geht es? <span class="optional">(optional)</span></label>
+            <textarea id="a-nachricht" name="nachricht" rows="5" maxlength="5000"></textarea>
+            <p class="feld__hilfe">Ein, zwei Sätze reichen.</p>
+          </div>
+          <div class="honig" aria-hidden="true">
+            <label for="a-website">Website</label>
+            <input id="a-website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
         </div>
+        {turnstileSiteKey && <div class="pruefung" data-turnstile data-sitekey={turnstileSiteKey}></div>}
 
-        <form
-          data-anfrage
-          data-email={kontakt.email}
-          data-betreff={mailBetreff}
-          data-ziel={anfrageUrl}
-          data-turnstile-aktion="anfrage"
-          novalidate
-        >
-          <div class="anfrage__felder">
-            <div class="feld">
-              <label for="a-name">Name</label>
-              <input id="a-name" name="name" type="text" autocomplete="name" maxlength="200" required />
-            </div>
-            <div class="feld">
-              <label for="a-firma">Firma <span class="optional">(optional)</span></label>
-              <input id="a-firma" name="firma" type="text" autocomplete="organization" maxlength="200" />
-            </div>
-            <div class="feld">
-              <label for="a-email">E-Mail</label>
-              <input id="a-email" name="email" type="email" autocomplete="email" maxlength="254" required />
-            </div>
-            <div class="feld">
-              <label for="a-telefon">Telefon <span class="optional">(optional)</span></label>
-              <input id="a-telefon" name="telefon" type="tel" autocomplete="tel" maxlength="60" />
-            </div>
-            <div class="feld feld--breit">
-              <label for="a-nachricht">Worum geht es? <span class="optional">(optional)</span></label>
-              <textarea id="a-nachricht" name="nachricht" rows="6" maxlength="5000"></textarea>
-              <p class="feld__hilfe">Ein, zwei Sätze reichen. Das Ergebnis aus dem Zeitfresser-Check oder der Befund aus dem Röntgenblick landet hier von selbst.</p>
-            </div>
-            <div class="honig" aria-hidden="true">
-              <label for="a-website">Website</label>
-              <input id="a-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-            </div>
-          </div>
-          {turnstileSiteKey && <div data-turnstile data-sitekey={turnstileSiteKey}></div>}
+        <p class="formular__hinweis">
+          Ihre Angaben nutze ich nur, um Ihre Anfrage zu beantworten. Mehr dazu unter <a href="/datenschutz/">Datenschutz</a>.
+        </p>
 
-          <p class="anfrage__hinweis">
-            Ihre Angaben nutze ich nur, um Ihre Anfrage zu beantworten. Mehr dazu unter <a href="/datenschutz/"
-              >Datenschutz</a
-            >.
-          </p>
-
-          <div class="anfrage__knoepfe">
-            <button type="submit" class="retro-knopf retro-knopf--voll">Anfrage senden</button>
-            <button type="button" class="retro-knopf" data-anfrage-kopieren>Text kopieren</button>
-          </div>
-          <label class="sr-only" for="a-text">Anfragetext zum Kopieren</label>
-          <textarea class="anfrage__text" id="a-text" data-anfrage-text readonly hidden></textarea>
-        </form>
-
-        <div class="anfrage__danke" data-anfrage-danke hidden tabindex="-1">
-          <p class="anfrage__danke-titel">Danke, Ihre Anfrage ist angekommen.</p>
-          <p>Ich melde mich bei Ihnen, um einen Termin für das Erstgespräch zu finden.</p>
+        <div class="formular__knoepfe">
+          <button type="submit" class="knopf">Anfrage senden</button>
+          <button type="button" class="knopf knopf--zweit" data-anfrage-kopieren>Text kopieren</button>
         </div>
+        <label class="sr-only" for="a-text">Anfragetext zum Kopieren</label>
+        <textarea class="anfrage__text" id="a-text" data-anfrage-text readonly hidden></textarea>
+      </form>
 
-        <Fragment slot="status">
-          <span data-anfrage-status role="status">Bereit</span>
-        </Fragment>
-      </Fenster>
+      <div class="danke" data-anfrage-danke hidden tabindex="-1">
+        <p class="danke__titel">Danke, Ihre Anfrage ist angekommen.</p>
+        <p>Ich melde mich bei Ihnen, um einen Termin für das Erstgespräch zu finden.</p>
+      </div>
+
+      <p class="formular__status" data-anfrage-status role="status"></p>
     </div>
   </div>
 </section>
 
 <script>
   import "../scripts/termin";
+  import "../scripts/anfrage";
 </script>
 
 <style>
-  /* Terminbuchung ---------------------------------------------------------- */
-  /* Tag- und Zeitknöpfe entstehen im Skript (scripts/termin.ts), deshalb :global für sie. */
-
-  .termin__umschalter {
+  .umschalter {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-bottom: 22px;
-    border: 2px solid var(--rahmen);
+    gap: 4px;
+    margin-bottom: 32px;
+    padding: 4px;
+    border-radius: var(--radius);
+    background: var(--flaeche);
   }
 
-  .termin__reiter {
+  .umschalter__reiter {
     min-height: 44px;
     padding: 8px 12px;
     border: 0;
-    border-radius: 0;
-    background: var(--bogen);
-    color: var(--tinte);
-    font-family: var(--pixel);
-    font-size: 20px;
-    line-height: 1.05;
-    letter-spacing: 0.02em;
+    border-radius: 4px;
+    background: none;
+    color: var(--gedaempft);
+    font-weight: 600;
     cursor: pointer;
+    transition:
+      background-color var(--dauer) ease,
+      color var(--dauer) ease;
   }
 
-  .termin__reiter + .termin__reiter {
-    border-left: 2px solid var(--rahmen);
+  .umschalter__reiter:hover {
+    color: var(--text);
   }
 
-  .termin__reiter:hover {
-    background: var(--papier);
-  }
-
-  .termin__reiter[aria-pressed="true"] {
-    background: var(--rahmen);
-    color: var(--auf-rahmen);
-  }
-
-  .termin__reiter:focus-visible {
-    outline: 2px solid var(--tinte);
-    outline-offset: 3px;
+  .umschalter__reiter[aria-pressed="true"] {
+    background: var(--weiss);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--linie);
   }
 
   .termin__schritt {
     display: grid;
-    gap: 10px;
-    margin-bottom: 22px;
+    gap: 12px;
+    margin-bottom: 28px;
   }
 
-  .termin__schritt-titel {
-    font-size: var(--t-klein);
+  .termin__titel {
+    font-size: 1rem;
     font-weight: 600;
   }
 
-  .termin__schritt-titel:focus {
+  .termin__titel:focus {
     outline: none;
   }
 
@@ -260,61 +237,57 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
   .termin__zeiten {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
 
+  /* Tag- und Zeitknöpfe entstehen im Skript (scripts/termin.ts) */
   .termin__tage :global(.termin__knopf),
   .termin__zeiten :global(.termin__knopf) {
     display: inline-grid;
     place-items: center;
-    min-width: 76px;
-    min-height: 44px;
-    padding: 6px 10px;
-    border: 2px solid var(--rahmen);
-    border-radius: 0;
-    background: var(--bogen);
-    box-shadow: 3px 3px 0 var(--versatz);
-    color: var(--tinte);
-    font-family: var(--pixel);
-    font-size: 20px;
-    line-height: 1;
-    letter-spacing: 0.02em;
+    min-width: 72px;
+    min-height: 48px;
+    padding: 6px 12px;
+    border: 1px solid var(--feldlinie);
+    border-radius: var(--radius);
+    background: var(--weiss);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.2;
     cursor: pointer;
     transition:
-      transform 0.06s ease,
-      box-shadow 0.06s ease;
+      background-color var(--dauer) ease,
+      border-color var(--dauer) ease,
+      color var(--dauer) ease;
   }
 
   .termin__tage :global(.termin__knopf small) {
     display: block;
-    margin-top: 3px;
-    font-family: var(--schrift);
-    font-size: 0.75rem;
-    letter-spacing: 0;
+    color: var(--gedaempft);
+    font-size: 0.8125rem;
+    font-weight: 400;
   }
 
   .termin__tage :global(.termin__knopf:hover),
   .termin__zeiten :global(.termin__knopf:hover) {
-    background: var(--papier);
+    border-color: var(--akzent);
   }
 
   .termin__tage :global(.termin__knopf[aria-pressed="true"]),
   .termin__zeiten :global(.termin__knopf[aria-pressed="true"]) {
-    background: var(--rahmen);
-    color: var(--auf-rahmen);
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--versatz);
+    border-color: var(--akzent);
+    background: var(--akzent);
+    color: var(--weiss);
   }
 
-  .termin__tage :global(.termin__knopf:focus-visible),
-  .termin__zeiten :global(.termin__knopf:focus-visible) {
-    outline: 2px solid var(--tinte);
-    outline-offset: 4px;
+  .termin__tage :global(.termin__knopf[aria-pressed="true"] small) {
+    color: var(--weiss);
   }
 
   .termin__zeiten[aria-invalid="true"] {
-    padding: 6px;
-    outline: 2px solid var(--stempel);
+    padding: 8px;
+    border-radius: var(--radius);
+    outline: 2px solid var(--fehler);
   }
 
   .termin__orte {
@@ -324,67 +297,99 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
   }
 
   .termin__orte legend {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     padding: 0;
-    font-size: var(--t-klein);
-    font-weight: 600;
   }
 
   .termin__ort {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-height: 32px;
-    font-size: 1rem;
+    gap: 12px;
+    min-height: 44px;
+    font-weight: 400 !important;
     cursor: pointer;
   }
 
-  /* Tippziele auf Touch-Geräten und schmalen Bildschirmen mindestens 44 px */
-  @media (max-width: 767px), (pointer: coarse) {
-    .termin__ort {
-      min-height: 44px;
-    }
-  }
-
-  /* Steht in fieldset.feld: die Textfeld-Regel .feld input aus global.css hier zurücknehmen */
   .termin__ort input {
     flex: none;
-    width: 18px;
-    height: 18px;
-    min-height: 0;
+    width: 20px;
+    height: 20px;
     margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    accent-color: var(--rahmen);
+    accent-color: var(--akzent);
+  }
+
+  .pruefung:not(:empty) {
+    margin-top: 24px;
+  }
+
+  .formular__hinweis {
+    margin-top: 24px;
+    color: var(--gedaempft);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .formular__knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-top: 24px;
   }
 
   .termin__ausweg {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     justify-items: start;
-    margin-top: 18px;
-    padding: 12px 14px;
-    border: 2px dashed var(--rahmen);
-    background: var(--papier);
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--flaeche);
   }
 
-  .termin__danke-zeit {
-    font-family: var(--pixel);
-    font-size: 24px;
-    line-height: 1.1;
+  .anfrage__text {
+    width: 100%;
+    min-height: 200px;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid var(--feldlinie);
+    border-radius: var(--radius);
   }
 
-  .termin [data-termin-danke] a {
+  .formular__status:not(:empty) {
+    margin-top: 16px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .danke {
+    display: grid;
+    gap: 12px;
+  }
+
+  .danke:focus {
+    outline: none;
+  }
+
+  .danke__titel {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .danke__zeit {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .danke :global(a) {
     overflow-wrap: anywhere;
   }
 
-  /* Handy: Tage in einer Zeile zum Wischen statt vieler Zeilen */
+  /* Handy: Tage in einer Zeile zum Wischen */
   @media (max-width: 600px) {
     .termin__tage {
       flex-wrap: nowrap;
-      margin: 0 -4px;
+      margin-inline: -4px;
       padding: 0 4px 8px;
       overflow-x: auto;
       overscroll-behavior-x: contain;
@@ -396,15 +401,22 @@ import { kontakt, mailBetreff, anfrageUrl, terminUrl, turnstileSiteKey } from ".
       scroll-snap-align: start;
     }
 
-    .termin__reiter {
-      font-size: 18px;
+    .formular__knoepfe :global(.knopf) {
+      width: 100%;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .termin__tage :global(.termin__knopf),
-    .termin__zeiten :global(.termin__knopf) {
-      transition: none;
+  @media (min-width: 960px) {
+    .kontakt .sp-links {
+      padding-top: 8px;
     }
+
+    .kontakt__text {
+      margin-top: 24px;
+    }
+  }
+
+  .kontakt__text {
+    margin-top: 20px;
   }
 </style>

@@ -1,0 +1,238 @@
+---
+// Zeitfresser-Check: sechs Fragen, ein Ergebnis. Rechnung und Texte in
+// data/zeitfresser-check.ts, Verhalten in scripts/zeitfresser-check.ts.
+// Schnittstelle zu tracking.ts und zum Formular: form[data-check] (data-angaben, data-ergebnis) und
+// [data-check-besprechen]. Diese Namen nicht ändern.
+import { HINWEIS, aufgaben, satzFrage } from "../data/zeitfresser-check";
+import { kontakt } from "../data/kontakt";
+import { ARBEITSTAGE, ARBEITSWOCHEN, URTEIL_GRENZEN } from "../data/richtwerte";
+
+const fragen = [...aufgaben, satzFrage];
+// Die Erklärung unten nimmt ihre Zahlen aus denselben Daten wie die Rechnung, sonst laufen sie auseinander
+const minuten = Object.fromEntries(aufgaben.map((a) => [a.id, a.minutenJe]));
+const zahl = (n: number) => n.toLocaleString("de-DE");
+const [klein, mittel, gross] = URTEIL_GRENZEN.map(zahl);
+---
+
+<section id="check" class="check" aria-labelledby="check-titel">
+  <div class="innen seitenkopf">
+  <h1 id="check-titel">Zeitfresser-Check: Was kostet Sie die Handarbeit im Büro?</h1>
+  <p class="einleitung">
+    Sechs Fragen, grobe Schätzungen reichen. Danach sehen Sie, wie viele Stunden im Jahr zusammenkommen, was sie kosten
+    und ob sich ein Gespräch lohnt. Ist wenig zu holen, steht das auch da.
+  </p>
+
+  <noscript>
+    <p>
+      Der Check rechnet in Ihrem Browser und braucht dafür JavaScript. Ohne geht es auch: Schreiben Sie mir kurz, was bei
+      Ihnen am meisten Zeit kostet, an <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a>.
+    </p>
+  </noscript>
+
+  </div>
+  <div class="innen check__rumpf">
+  <form class="kasten check__formular" data-check novalidate>
+    <p class="leise">
+      Läuft etwas schon automatisch oder kommt es bei Ihnen nicht vor, tragen Sie 0 ein. Was Sie nicht wissen, lassen Sie
+      leer.
+    </p>
+    <ol class="check__fragen">
+      {
+        fragen.map((f) => (
+          <li class="feld">
+            <label for={`check-${f.id}`}>{f.frage}</label>
+            <p class="feld__hilfe" id={`check-${f.id}-hilfe`}>{f.hilfe}</p>
+            <div class="check__zeile">
+              {/* Ohne name: Scheitert das Skript, hängt der Browser die Zahlen nicht an die Adresse */}
+              <input
+                id={`check-${f.id}`}
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="8"
+                value={"vorgabe" in f ? String(f.vorgabe) : undefined}
+                aria-describedby={`check-${f.id}-einheit check-${f.id}-hilfe check-${f.id}-fehler`}
+              />
+              <span class="leise" id={`check-${f.id}-einheit`}>{f.feldEinheit}</span>
+            </div>
+            <p class="feld__fehler" id={`check-${f.id}-fehler`} hidden />
+          </li>
+        ))
+      }
+    </ol>
+    <p class="feld__fehler" data-check-meldung role="alert"></p>
+    <button class="knopf" type="submit">Ergebnis anzeigen</button>
+    <p class="klein leise">
+      Der Check rechnet in Ihrem Browser. Ihre Zahlen fließen ohne Bezug zu Ihrer Person in meine Statistik ein, auch wenn
+      Sie den Check nicht zu Ende führen. Mehr dazu unter <a href="/datenschutz/">Datenschutz</a>.
+    </p>
+  </form>
+
+  <div class="kasten check__ergebnis" data-check-ergebnis hidden>
+    <p class="leise">Ihr Ergebnis</p>
+    <h2 data-teil="titel" tabindex="-1"></h2>
+    <p class="check__zahlen" data-teil="zahlen"></p>
+    <p data-teil="rat"></p>
+    <p data-teil="ansage" role="status" class="sr-only"></p>
+
+    <table class="check__tabelle" data-teil="tabelle">
+      <caption>So setzt sich das zusammen</caption>
+      <thead>
+        <tr><th scope="col">Aufgabe</th><th scope="col">Ihre Angabe</th><th scope="col">Stunden im Jahr</th></tr>
+      </thead>
+      <tbody data-teil="posten"></tbody>
+    </table>
+    <p data-teil="luecke" hidden></p>
+
+    <div data-teil="loesungen" hidden>
+      <h3>Was eine Software davon übernehmen kann</h3>
+      <ul data-teil="loesungsliste"></ul>
+    </div>
+
+    <p class="klein leise">{HINWEIS}</p>
+
+    <div data-teil="gespraech" hidden>
+      <a class="knopf" href="#kontakt" data-check-besprechen>Erstgespräch vereinbaren</a>
+      <p class="klein leise">15 Minuten, kostenlos. Ihr Ergebnis steht dann schon im Feld „Worum geht es?“, Sie können es ändern oder löschen.</p>
+    </div>
+    <p data-teil="ohne" hidden>Kostet Sie etwas anderes mehr Zeit? <a href="#kontakt">Schreiben Sie mir.</a></p>
+  </div>
+
+  <details class="check__rechnung" data-check-rechnung>
+    <summary>So rechnet der Check</summary>
+    <p>
+      Jede Menge rechne ich auf ein Jahr hoch: {ARBEITSTAGE} Arbeitstage, {ARBEITSWOCHEN} Wochen oder 12 Monate. Pro
+      Anruf zähle ich {minuten.anrufe} Minuten, pro Anfrage {minuten.anfragen}, pro Angebot {minuten.angebote} und pro
+      Rechnung {minuten.rechnungen}. Diese Minuten sind grobe Schätzwerte, keine Messung. Die Summe nehme ich mal Ihren
+      Stundensatz. Eine Vollzeitstelle sind {zahl(ARBEITSTAGE * 8)} Stunden im Jahr.
+    </p>
+    <p>
+      Beträge sind auf 100 € gerundet, ab 10.000 € auf 1.000 €. Unter {klein} € im Jahr ist wenig zu holen. Ab {klein} €
+      kann sich ein einzelner Schritt lohnen, ab {mittel} € ein Gespräch. Ab {gross} € steckt viel Arbeitszeit drin.
+    </p>
+  </details>
+  </div>
+</section>
+
+<script>
+  import "../scripts/zeitfresser-check";
+</script>
+
+<style>
+  .check__rumpf {
+    display: grid;
+    gap: 40px;
+    justify-items: start;
+    padding-bottom: var(--abschnitt);
+  }
+
+  .check__rumpf > * {
+    width: 100%;
+    max-width: 800px;
+  }
+
+  .check__formular,
+  .check__ergebnis {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+
+  .check__fragen {
+    display: grid;
+    gap: 28px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .check__fragen .feld {
+    gap: 6px;
+  }
+
+  .check__zeile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 4px;
+  }
+
+  .check__zeile input {
+    width: 9rem !important;
+  }
+
+  .check__ergebnis h2:focus {
+    outline: none;
+  }
+
+  .check__zahlen {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.45;
+    max-width: 30em;
+  }
+
+  .check__tabelle {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .check__tabelle caption {
+    margin-bottom: 8px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .check__tabelle th,
+  .check__tabelle td {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--linie);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .check__tabelle th[scope="row"] {
+    font-weight: 400;
+  }
+
+  .check__tabelle td:last-child,
+  .check__tabelle thead th:last-child {
+    text-align: right;
+    padding-right: 0;
+  }
+
+  .check__ergebnis ul {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding-left: 1.2em;
+  }
+
+  .check__ergebnis [data-teil="gespraech"] {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+
+  .check__rechnung summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--akzent);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .check__rechnung p {
+    max-width: 34em;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .check__tabelle {
+      font-size: 0.9375rem;
+    }
+  }
+</style>

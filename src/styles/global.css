@@ -1,210 +1,69 @@
-/*
-  JTK Consulting – Designsystem „Druckbogen“
+/* JTK Consulting: eine helle Fassung, eine Schrift in zwei Schnitten (400 und 600), eine Akzentfarbe.
+   Raster: 12 Spalten ab 960 px, höchstens 1200 px breit, Spalt 32 px. Die meisten Abschnitte teilen sich
+   bei 5 zu 7 Spalten. Bewegung nur als Rückmeldung bei Hover und Fokus. */
 
-  Konzept: Der Bildschirm ist ein einziger Bogen Endlospapier, bedruckt in einer
-  Farbe. Durchschlag-Tinte auf Papier, alles links ausgerichtet. Der Bogen reicht
-  von Kante zu Kante und hat drei Zonen:
-    Lochrand     ab 1600 px, Führungslöcher mit Perforation ganz außen
-    Marginalien  ab 1440 px, Abschnittsnummer, Kolumnentitel, Passermarke
-    Satzspiegel  bis 1600 px, der Inhalt
-  Den Rhythmus geben Bänder über die volle Breite: Papier, das weiße Original,
-  Nacht-Tinte (die Welt der Altsysteme) und das Bergpanorama. Hell und dunkel
-  stoßen nie hart aneinander, sondern über eine Rasterkante aus Bayer-Pixeln.
+/* Schrift ----------------------------------------------------------------- */
 
-  Retro-Fenster (Pixelschrift, harte Schatten) zeigen die Welt der Altsysteme
-  und rahmen die Werkzeuge der Seite (Check, Anfrage). Der einzige laute
-  Moment ist der Stempel im Hero.
+/* Eine Datei für beide Schnitte: nur die Gewichtsachse, normale Breite (38,9 KB) */
+@font-face {
+  font-family: "Mona Sans";
+  src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
 
-  Farbe
-    papier       #F1F1F3  Seitengrund, kühles Grau mit leichtem Blaustich
-    papier-tief  #E4E4EA  Löcher im Lochrand, Akten-Reiter
-    bogen        #FFFFFF  das Original im Durchschreibesatz
-    tinte        #2B2A7E  Kopierstift-Violettblau, einzige Textfarbe auf Papier
-    tinte-matt   #5D5B99  Nebentext, vorgedruckte Formularbeschriftung
-    tinte-tief   #1F1E63  Kohlepapier, Beginn des Kontakt-Bands
-    tinte-nacht  #15144A  dunkle Bänder, See im Bergbild, Fuß
-    tinte-dunst  #8D8CC0  nur Grafik
-    tinte-ferne  #B9B8E0  nur Grafik und Nebentext auf Nacht
-    kopie-gelb   #F3E6A0  erster Durchschlag
-    kopie-rosa   #F2CDD5  zweiter Durchschlag
-    stempel      #C9283A  Stempelfarbe
-  Dunkel: Kohlepapier, Werte in nacht.css; Kreide schreibt, Leuchttinte druckt, Papier unter
-  der Lampe bleibt Papier.
+/* Ersatz bis zum Nachladen: Arial auf die Maße von Mona Sans gezogen, damit beim Wechsel nichts springt */
+@font-face {
+  font-family: "Mona Ersatz";
+  src: local("Arial"), local("ArialMT");
+  font-weight: 400;
+  size-adjust: 103%;
+  ascent-override: 105.9%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
+}
 
-  Tiefe: eine Lichtquelle oben links. Weiche Schatten fallen nach rechts unten
-  und sind in Nacht-Tinte getönt, nie schwarz (--e1 bis --e3). Retro-Fenster
-  haben den harten Versatzschatten 6/6 (--e-retro), auf Nacht --e-retro-nacht.
-  Ebenen: Papier, Haarlinien, Bänder, Bögen und Akten, Retro-Fenster, Stempel,
-  Lochrand, Kopfzeile.
+@font-face {
+  font-family: "Mona Ersatz";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 600;
+  size-adjust: 99.7%;
+  ascent-override: 109.3%;
+  descent-override: 32.1%;
+  line-gap-override: 0%;
+}
 
-  Schrift: Mona Sans (variabel, selbst gehostet)
-    Display  Breite 125 %, Gewicht 520–540, enge Laufweite
-    Text     Breite 100 %, Gewicht 400
-    Feld     Breite 87,5 %, Gewicht 500, Tabellenziffern (ausgefüllte Werte)
-  Pixel: Jersey 10 (klare Ziffern), für Fensterleisten, Retro-Knöpfe, Statuszeilen
-  und Druckvermerke
-
-  Raster: Band .bogen mit benannten Spalten voll / rand-l / satz / rand-r,
-  darin .satz mit 12 Spalten. Ausbrüche in den Rand immer als
-  calc(var(--marg) * f), unter 1440 px fallen sie weg.
-
-  Bewegung: nur transform, opacity und clip-path. Der CSS-Zustand ist immer
-  der Endzustand, den Startzustand setzt das Skript (scripts/buehne.ts).
-*/
+/* Grundwerte -------------------------------------------------------------- */
 
 :root {
-  --papier: #f1f1f3;
-  --bogen: #ffffff;
-  --tinte: #2b2a7e;
-  --tinte-matt: #5d5b99;
-  --linie: rgb(43 42 126 / 0.2);
-  --linie-stark: rgb(43 42 126 / 0.55);
-  --hauch: rgb(43 42 126 / 0.06);
-  --kopie-gelb: #f3e6a0;
-  --kopie-rosa: #f2cdd5;
-  --stempel: #c9283a;
+  --weiss: #ffffff;
+  --flaeche: #f4f5f8;
+  --linie: #dfe1e8;
+  --feldlinie: #82859a;
+  --text: #15151c;
+  --gedaempft: #50525f;
+  --akzent: #252470;
+  --akzent-tief: #19184f;
+  --fehler: #a8231b;
 
-  --schrift: "Mona Sans Variable", "Mona Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --pixel: "Jersey 10", ui-monospace, "Courier New", monospace;
-  --breit: 125%;
-  --halbbreit: 112.5%;
-  --schmal: 87.5%;
-
-  --t-klein: 0.875rem;
-  --t-text: 1.0625rem;
-  --t-lead: clamp(1.1875rem, 1.05rem + 0.45vw, 1.6rem);
-  --t-h3: clamp(1.25rem, 1.16rem + 0.3vw, 1.5rem);
-  --t-h2: clamp(2rem, 1.1rem + 2.4vw, 4.25rem);
-  --t-statement: clamp(2.25rem, 0.9rem + 3.8vw, 6rem);
-  --t-display: clamp(3rem, 1rem + 5vw, 8rem);
-
-  --rand: clamp(16px, 4vw, 56px);
-  --spalt: clamp(16px, 2vw, 32px);
-  --abstand: clamp(5.5rem, 3rem + 7vw, 10rem);
-  --max: 1440px;
-  --kopf-hoehe: 72px;
-
-  /* Tiefentöne der Tinte */
-  --tinte-tief: #1f1e63;
-  --tinte-nacht: #15144a;
-  --tinte-dunst: #8d8cc0;
-  --tinte-ferne: #b9b8e0;
-  --papier-tief: #e4e4ea;
-  --auf-nacht: #ffffff;
-  --auf-nacht-matt: rgb(255 255 255 / 0.74);
-  --auf-nacht-linie: rgb(255 255 255 / 0.18); /* Linien auf Nacht (Kontakt) */
-  --auf-nacht-linie-leise: rgb(255 255 255 / 0.12); /* Haarlinie im Fuß */
-  --auf-nacht-kontur: rgb(255 255 255 / 0.16); /* Wortmarke im Fuß */
-  --auf-nacht-unterstrich: rgb(255 255 255 / 0.5); /* Unterstrich von Links auf Nacht */
-  --fokus: var(--tinte);
-
-  /* Schatten: Licht oben links, Farbe Nacht-Tinte */
-  --sch: 22 21 74;
-  --e1: 0 1px 1px rgb(var(--sch) / 0.06), 1px 2px 6px -2px rgb(var(--sch) / 0.1);
-  --e2: 0 1px 1px rgb(var(--sch) / 0.07), 2px 6px 12px -6px rgb(var(--sch) / 0.12),
-    6px 18px 36px -18px rgb(var(--sch) / 0.22);
-  --e3: 0 1px 1px rgb(var(--sch) / 0.08), 2px 8px 16px -8px rgb(var(--sch) / 0.14),
-    8px 28px 56px -24px rgb(var(--sch) / 0.28), 18px 64px 120px -48px rgb(var(--sch) / 0.32);
-  --e-retro: 6px 6px 0 var(--versatz);
-  --e-retro-tief: 6px 6px 0 var(--versatz), 14px 30px 60px -24px rgb(var(--sch) / 0.4);
-  --e-retro-nacht: 6px 6px 0 #0c0b2e, 10px 40px 80px -30px rgb(0 0 0 / 0.55);
-  --e-nacht: 0 1px 0 rgb(255 255 255 / 0.06) inset, 18px 48px 96px -40px rgb(var(--sch) / 0.25);
-
-  /* Druckbogen-Geometrie */
-  --satz: min(100vw - 2 * var(--rand), clamp(1328px, 1328px + (100vw - 1920px) * 0.42, 1600px));
-  --marg: clamp(0px, (100vw - 1440px) / 2, clamp(240px, 240px + (100vw - 1920px) / 16, 280px));
-  --satz-einzug: max(var(--rand), (100vw - var(--satz)) / 2);
-  --loch: 0px;
-
-  /* Rollen für hell und dunkel. Hier der helle Wert (= bisheriges Verhalten),
-     die dunklen Werte stehen in src/styles/nacht.css. */
-  --rahmen: var(--tinte); /* Rahmen, Titelleisten, volle Knöpfe, gewählte Zustände */
-  --rahmen-matt: var(--tinte-matt); /* inaktive Titelleisten (Desktop im Problem-Band) */
-  --auf-rahmen: var(--bogen); /* Schrift und Zeichen auf --rahmen (Fenster, Retro-Knöpfe, Auswahl) */
-  --auf-knopf: var(--papier); /* Schrift auf vollen .knopf, Textauswahl, Sprunglink */
-  --versatz: var(--tinte); /* harter Pixelschatten */
-  --stempel-flaeche: var(--stempel); /* rote Flächen; --stempel bleibt für rote Schrift und Linien */
-  --feld: var(--bogen); /* eingelassene Flächen: Eingabefelder, Reglerspur, Pixeljahr */
-  --feld-schatten: inset 2px 2px 0 var(--hauch);
-  --auf-gelb: var(--tinte); /* Zeichen auf Gelb (Warnsymbol) */
-  --ton-an: var(--rahmen); /* Lautsprecher bei Ton an (Kopf und Taskleiste) */
-  --nacht-schein: rgb(74 73 168 / 0.35);
-  --nacht-raster: var(--tinte-tief);
-  --nacht-oben: var(--tinte-tief);
-  --fenster-auf-nacht: #fff;
-  --geist-rand: rgb(255 255 255 / 0.12);
-  --geist-leiste: rgb(255 255 255 / 0.08);
-  --linierung: rgb(43 42 126 / 0.05);
-  --loch-farbe: var(--papier-tief);
-  --loch-schatten: rgb(var(--sch) / 0.22);
-  --loch-licht: transparent;
-  --kontaktschatten: rgb(var(--sch) / 0.24);
-  --klebeband-deckkraft: 0.85;
-  --kohle-schimmer: rgb(255 255 255 / 0.08); /* Glanzstreifen auf dem Kohlepapier im Hero */
-  /* Handstempel im Hero: Holz und Gummi liegen unter der Lampe, hell wie dunkel gleich */
-  --griff-holz: #b5793f;
-  --griff-holz-licht: #d9a467;
-  --griff-holz-glanz: #f3d3a1;
-  --griff-holz-tief: #7b4a22;
-  --griff-gummi: #2b2633;
-  --griff-etikett: #f7f2e6;
-  --glut: #f0902a; /* Brenn-Animation im Pixeljahr: Gelb, Glut, Glut-Rot, Flächenrot */
-  --glut-rot: #e2512f;
-  --knuell-licht: rgb(255 255 255 / 0.6); /* Lichtseite der Papierkugel im Zeitfresser-Check */
-  --knitter-glanz: rgb(255 255 255 / 0.16); /* Glanz und Lichtkanten der Knitterfalten auf der Karte */
-  --knitter-kante: 1;
-  /* Oberkante des weißen Bands: Haarlinie, dazu ein weicher Schatten, den das Papier darüber
-     nach unten auf das Band wirft (Licht oben links, nie nach oben) */
-  --e-band: 0 -1px 0 var(--linie), inset 0 22px 26px -26px rgb(var(--sch) / 0.2);
-  --e-brief: var(--e2), 12px 36px 72px -36px rgb(var(--sch) / 0.14), 0 1px 0 rgb(255 255 255 / 0.06) inset;
-  --e-zettel: 0 1px 1px rgb(43 42 126 / 0.06), 0 22px 44px -22px rgb(43 42 126 / 0.35);
-
-  /* Papier unter der Lampe (Rechnung, Beleg, Foto): hell = die Seitenwerte */
-  --insel-bogen: var(--bogen);
-  --insel-tinte: var(--tinte);
-  --insel-matt: var(--tinte-matt);
-  --insel-linie: var(--linie);
-  --insel-linie-stark: var(--linie-stark);
-  --insel-hauch: var(--hauch);
-  --insel-gelb: var(--kopie-gelb);
-  --insel-rosa: var(--kopie-rosa);
-  --insel-kohle: var(--tinte-tief);
-  --insel-stempel: var(--stempel);
-  --insel-licht: none;
-
-  /* Akten im Abschnitt 06: Stempel drücken sich ins Papier (nachts liegen sie obenauf), Abzüge
-     unter der Lampe, Grund hinter dem Lesetisch */
-  --praxis-mischung: multiply;
-  --abzug-filter: none;
-  --lesetisch-grund: rgb(21 20 74 / 0.55);
-
-  /* Satzspiegel in %, für Bänder (.bogen) und den Schalter im Kopf */
-  --satz-b: min(100% - 2 * var(--rand), clamp(1328px, 1328px + (100% - 1920px) * 0.42, 1600px));
-  --marg-b: clamp(0px, (100% - 1440px) / 2, clamp(240px, 240px + (100% - 1920px) / 16, 280px));
+  --schrift: "Mona Sans", "Mona Ersatz", system-ui, sans-serif;
+  --radius: 6px;
+  --innen: 1200px;
+  --rand: clamp(20px, 5vw, 48px);
+  --spalt: 32px;
+  --abschnitt: clamp(72px, 3rem + 6vw, 136px);
+  --kopf: 64px;
+  --dauer: 160ms;
 
   color-scheme: light;
 }
 
-@media (min-width: 1600px) {
+@media (min-width: 960px) {
   :root {
-    --loch: 40px;
+    --kopf: 72px;
   }
 }
-
-@media (min-width: 1920px) {
-  html {
-    font-size: clamp(1rem, 1rem + (100vw - 1920px) / 320, 1.125rem);
-  }
-}
-
-/* Niedrige Fenster (Handy quer): schmalere Kopfzeile, damit mehr vom Inhalt ins Bild passt */
-@media (max-height: 500px) {
-  :root {
-    --kopf-hoehe: 56px;
-  }
-}
-
-/* Grundlagen ------------------------------------------------------------ */
 
 *,
 *::before,
@@ -212,5404 +71,1090 @@
   box-sizing: border-box;
 }
 
-/* scroll-padding hält Ankerziele und fokussierte Felder unter der klebenden Kopfzeile;
-   Lenis rechnet es bei Ankersprüngen ebenfalls ein. */
 html {
-  overflow-x: clip;
-  scroll-padding-top: calc(var(--kopf-hoehe) + 8px);
-  background: var(--papier);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-
-/* Beim Fokussieren bleibt auch die Beschriftung über dem Feld sichtbar */
-:where(input, select, textarea) {
-  scroll-margin-top: 2.25rem;
+  /* Sprungziele landen unter dem klebenden Kopf, nicht dahinter */
+  scroll-padding-top: calc(var(--kopf) + 24px);
 }
 
 body {
-  position: relative;
   margin: 0;
-  background: var(--papier);
-  color: var(--tinte);
+  background: var(--weiss);
+  color: var(--text);
   font-family: var(--schrift);
-  font-size: var(--t-text);
-  font-stretch: 100%;
+  font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1.6;
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
-main {
-  overflow-x: clip;
-}
-
-/* Kurze Seiten (404, Rechtstexte auf großen Bildschirmen): Der dunkle Fuß reicht bis unten */
-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-}
-
-main {
-  flex: 1 0 auto;
-}
-
-h1,
-h2,
-h3 {
-  margin: 0;
-  font-weight: 520;
-  font-stretch: var(--breit);
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-h1 {
-  font-size: var(--t-display);
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-h2 {
-  max-width: 18ch;
-  font-size: var(--t-h2);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-}
-
-h3 {
-  font-size: var(--t-h3);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-p {
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--fokus);
-  outline-offset: 3px;
-}
-
-::selection {
-  background: var(--rahmen);
-  color: var(--auf-knopf);
+@media (min-width: 960px) {
+  body {
+    font-size: 1.125rem;
+  }
 }
 
 [hidden] {
   display: none !important;
 }
 
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+strong,
+b,
+th,
+dt,
+legend {
+  font-weight: 600;
+}
+
+/* Es gibt keine kursive Datei: lieber gerade als künstlich schräg */
+em,
+i,
+cite {
+  font-style: normal;
+}
+
+h1 {
+  font-size: clamp(2.125rem, 1.45rem + 2.9vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 1.35rem + 1.65vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: clamp(1.25rem, 1.16rem + 0.4vw, 1.375rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: var(--akzent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--dauer) ease,
+    text-decoration-thickness var(--dauer) ease;
+}
+
+a:hover {
+  color: var(--akzent-tief);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #dcdbf1;
+  color: var(--text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Hilfen ------------------------------------------------------------------- */
+
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
 .sprung {
   position: absolute;
-  left: var(--rand);
-  top: -100px;
-  z-index: 20;
-  padding: 0.75rem 1rem;
-  background: var(--rahmen);
-  color: var(--auf-knopf);
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--akzent);
+  color: var(--weiss);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
 }
 
 .sprung:focus {
-  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  transform: none;
+  color: var(--weiss);
 }
 
-/* Raster ---------------------------------------------------------------- */
+/* Honigtopf gegen Formular-Robots: für Menschen unsichtbar, auch für Screenreader */
+.honig {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Raster ------------------------------------------------------------------- */
 
 .innen {
   width: 100%;
-  max-width: var(--max);
+  max-width: calc(var(--innen) + 2 * var(--rand));
   margin-inline: auto;
   padding-inline: var(--rand);
 }
 
 .raster {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--spalt);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px var(--spalt);
 }
 
-.abschnitt__kopf {
-  grid-column: 1 / span 4;
-  display: grid;
-  gap: 1.25rem;
-  align-content: start;
-}
+@media (min-width: 960px) {
+  .raster {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 
-.abschnitt__kopf p {
-  color: var(--tinte-matt);
-  max-width: 34ch;
-}
+  .sp-links {
+    grid-column: 1 / span 5;
+  }
 
-@media (max-width: 960px) {
-  .abschnitt__kopf {
+  .sp-rechts {
+    grid-column: 6 / span 7;
+  }
+
+  .sp-breit {
     grid-column: 1 / -1;
   }
 }
 
-/* Druckbogen: Bänder über die volle Breite ------------------------------- */
-
-/* Spurbreiten in % (--satz-b, --marg-b aus :root), bezogen auf das Band: so entsteht
-   auch mit Scrollleiste kein Überlauf. */
-.bogen {
-  position: relative;
-  display: grid;
-  grid-template-columns:
-    [voll-start] minmax(0, 1fr)
-    [rand-l-start] var(--marg-b)
-    [satz-start] var(--satz-b) [satz-end]
-    var(--marg-b) [rand-r-end]
-    minmax(0, 1fr) [voll-end];
-  padding-block: var(--abstand) 0;
-  overflow-x: clip;
+.abschnitt {
+  padding-block: var(--abschnitt);
 }
 
-.bogen > * {
-  grid-column: satz;
-  min-width: 0;
+.abschnitt--flaeche {
+  background: var(--flaeche);
 }
 
-.bogen > .voll {
-  grid-column: voll;
+.abschnitt__kopf {
+  max-width: 46rem;
+  margin-bottom: clamp(40px, 2rem + 2.5vw, 72px);
 }
 
-.bogen > .satz {
-  position: relative;
-  z-index: 1;
+.abschnitt__kopf p {
+  max-width: 34em;
+  margin-top: 20px;
+  color: var(--gedaempft);
 }
 
-.bogen > .satz:not(.satz ~ .satz) {
-  grid-row: 1;
+/* Fließtext höchstens 70 Zeichen je Zeile */
+.text {
+  max-width: 34em;
 }
 
-.satz {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--spalt);
-  align-content: start;
+.text > * + * {
+  margin-top: 1em;
 }
 
-.satz > * {
-  grid-column: 1 / -1;
-  min-width: 0;
+.leise {
+  color: var(--gedaempft);
 }
 
-.band--bogen {
-  z-index: 1;
-  background: var(--bogen);
-  box-shadow: var(--e-band);
+.klein {
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
-.band--nacht,
-.band--nacht-ruhig {
-  --fokus: var(--auf-nacht);
-  color: var(--auf-nacht);
-}
-
-.band--nacht {
-  padding-block: clamp(5rem, 3rem + 5vw, 9rem);
-  background-color: var(--tinte-nacht);
-  background-image:
-    radial-gradient(ellipse 70% 60% at 50% 45%, var(--nacht-schein), transparent),
-    conic-gradient(var(--nacht-raster) 25%, transparent 0 50%, var(--nacht-raster) 0 75%, transparent 0);
-  background-size: auto, 4px 4px;
-}
-
-.band--nacht-ruhig {
-  padding-block: clamp(5rem, 3rem + 5vw, 9rem) var(--abstand);
-  background: linear-gradient(180deg, var(--nacht-oben) 0%, var(--tinte-nacht) 100%);
-}
-
-.band--nacht .fenster,
-.band--nacht-ruhig .fenster {
-  --fokus: var(--tinte);
-  border-color: var(--fenster-auf-nacht);
-  box-shadow: var(--e-retro-nacht);
-}
-
-/* Kicker: Abschnittsnummer über der Überschrift, solange es keine Marginalien gibt */
-.kicker {
-  margin-bottom: 1.25rem;
-  color: var(--tinte-matt);
-  font-family: var(--pixel);
-  font-size: 20px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.band--nacht .kicker,
-.band--nacht-ruhig .kicker {
-  color: var(--auf-nacht-matt);
-}
-
-/* Marginalien: links Nummer und Kolumnentitel, rechts Passermarke und Blattvermerk */
-.rand {
-  color: var(--tinte);
-  pointer-events: none;
-  user-select: none;
-}
-
-.band--nacht .rand,
-.band--nacht-ruhig .rand {
-  color: var(--auf-nacht);
-}
-
-.bogen > .rand--l {
-  grid-column: rand-l-start / satz-start;
-  grid-row: 1;
-  display: grid;
-  justify-items: end;
-  align-content: start;
-  padding-right: clamp(24px, 2.5vw, 48px);
-}
-
-/* Die linke Marginalie liegt auf eigener Ebene über dem Satz (unter Lochrand und Kopf).
-   So wird der klebende Kolumnentitel zuletzt gezeichnet und zwingt nicht alles, was im
-   Band nach ihm kommt, wegen Überlappung in eigene Compositing-Ebenen. */
-.bogen:not(.band--nacht) > .rand--l {
-  position: relative;
-  z-index: 5;
-}
-
-.bogen > .rand--r {
-  grid-column: satz-end / rand-r-end;
-  grid-row: 1;
-  display: grid;
-  justify-items: end;
-  align-content: start;
-  gap: 20px;
-  padding-right: clamp(20px, 2vw, 40px);
-}
-
-.rand__klebt {
-  position: sticky;
-  top: calc(var(--kopf-hoehe) + 48px);
-  display: grid;
-  justify-items: end;
-  gap: 20px;
-}
-
-.rand__nr {
-  font-family: var(--pixel);
-  font-size: 56px;
-  line-height: 0.8;
-}
-
-.rand__nr::after {
-  content: "";
-  display: block;
-  width: 48px;
-  height: 1px;
-  margin: 14px 0 0 auto;
-  background: currentColor;
-}
-
-.rand__kolumne,
-.rand__vermerk {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  white-space: nowrap;
-}
-
-.rand__kolumne {
-  max-height: 60vh;
-  overflow: hidden;
-  color: var(--tinte-matt);
-  font-size: 13px;
-  font-stretch: var(--halbbreit);
-  font-weight: 520;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.band--nacht .rand__kolumne,
-.band--nacht-ruhig .rand__kolumne {
-  color: var(--auf-nacht-matt);
-}
-
-.passer {
-  width: 30px;
-  height: 30px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  opacity: 0.35;
-}
-
-.rand__vermerk {
-  font-family: var(--pixel);
-  font-size: 16px;
-  letter-spacing: 0.04em;
-  opacity: 0.4;
-}
-
-/* Die Marginalien brauchen etwas Rand: erst ab 1600 px, bis dahin der Kicker */
-@media (max-width: 1599px) {
-  .bogen > .rand {
-    display: none;
-  }
-}
-
-@media (min-width: 1600px) {
-  .kicker {
-    display: none;
-  }
-}
-
-/* Rasterkante: Naht zwischen hellen und dunklen Bändern in Kunstpixeln */
-.rasterkante {
-  display: grid;
-  height: 64px;
-  background: var(--rk-von);
-  pointer-events: none;
-}
-
-/* Die Maske ist das einzige Rasterelement und füllt die Kante. Als Maske bildet sie einen eigenen
-   Stapelkontext und malt wie eine positionierte Ebene (z-index 0) in Dokumentreihenfolge, also über
-   vorausgehenden positionierten Ebenen: Formularlinierung des Hero, ohne JavaScript auch der weiche
-   Schatten des letzten Fensters im Problem-Band. Gewollt; gegenüber der früheren Kachel ändert sich
-   das nur um wenige Farbstufen, sichtbar ist es nicht.
-   pixelated hält die Zellen auch bei 125 und 150 % Zoom scharf (sonst weiche Zeilenkanten). */
-.rasterkante::after {
-  content: "";
-  background: var(--rk-nach);
-  -webkit-mask: var(--rk-maske) 0 0 / 32px 64px repeat-x;
-  mask: var(--rk-maske) 0 0 / 32px 64px repeat-x;
-  image-rendering: pixelated;
-}
-
-@media (max-width: 767px) {
-  .rasterkante {
-    height: 48px;
-  }
-
-  .rasterkante::after {
-    -webkit-mask-size: 24px 48px;
-    mask-size: 24px 48px;
-  }
-}
-
-.bogen > .rasterkante:last-child {
-  margin-top: var(--abstand);
-}
-
-/* Lochrand: Führungslöcher im Raster von einem halben Zoll, über allen Bändern */
-.lochrand {
-  display: none;
-}
-
-@media (min-width: 1600px) {
-  .lochrand {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 6;
-    display: block;
-    width: var(--loch);
-    background:
-      radial-gradient(circle at 50% 50%, var(--loch-farbe) 0 6px, transparent 6.5px) 0 12px / 40px 48px repeat-y,
-      radial-gradient(circle at calc(50% - 1px) calc(50% - 1px), var(--loch-schatten) 0 7px, transparent 7.5px) 0
-        12px / 40px 48px repeat-y,
-      radial-gradient(circle at calc(50% + 1px) calc(50% + 1px), var(--loch-licht) 0 7px, transparent 7.5px) 0
-        12px / 40px 48px repeat-y,
-      var(--papier);
-    pointer-events: none;
-  }
-
-  .lochrand--l {
-    left: 0;
-  }
-
-  .lochrand--r {
-    right: 0;
-  }
-
-  .lochrand::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: repeating-linear-gradient(to bottom, var(--linie) 0 6px, transparent 6px 10px);
-  }
-
-  .lochrand--l::after {
-    right: 0;
-  }
-
-  .lochrand--r::after {
-    left: 0;
-  }
-}
-
-/* Knöpfe ---------------------------------------------------------------- */
+/* Knöpfe ------------------------------------------------------------------- */
+/* Die Klasse „knopf“ zählt die Statistik als Klick auf einen Handlungsaufruf (tracking.ts): nicht umbenennen */
 
 .knopf {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0.25rem 1.3em;
-  border: 1.5px solid var(--tinte);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--tinte);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 560;
-  font-stretch: var(--halbbreit);
-  letter-spacing: -0.005em;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 26px;
+  border: 1px solid var(--akzent);
+  border-radius: var(--radius);
+  background: var(--akzent);
+  color: var(--weiss);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    opacity 0.18s ease;
+    background-color var(--dauer) ease,
+    border-color var(--dauer) ease,
+    color var(--dauer) ease;
 }
 
 .knopf:hover {
-  border-color: var(--rahmen);
-  background: var(--rahmen);
-  color: var(--auf-knopf);
+  border-color: var(--akzent-tief);
+  background: var(--akzent-tief);
+  color: var(--weiss);
+  text-decoration: none;
 }
 
-.knopf--voll {
-  border-color: var(--rahmen);
-  background: var(--rahmen);
-  color: var(--auf-knopf);
+.knopf:active {
+  background: #100f3a;
 }
 
-.knopf--voll:hover {
-  border-color: var(--tinte);
-  background: transparent;
-  color: var(--tinte);
+.knopf:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 
-.knopf:disabled,
-.knopf[aria-disabled="true"] {
-  opacity: 0.38;
-  cursor: not-allowed;
+.knopf--zweit {
+  background: var(--weiss);
+  color: var(--akzent);
 }
 
-.knopf[aria-disabled="true"]:hover,
-.knopf:disabled:hover {
-  border-color: var(--tinte);
-  background: transparent;
-  color: var(--tinte);
+.knopf--zweit:hover {
+  border-color: var(--akzent-tief);
+  background: var(--flaeche);
+  color: var(--akzent-tief);
 }
 
-.knopf--voll[aria-disabled="true"]:hover {
-  border-color: var(--rahmen);
-  background: var(--rahmen);
-  color: var(--auf-knopf);
+.knopf--klein {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 1rem;
 }
 
-/* Kopfzeile -------------------------------------------------------------- */
+.knopfzeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+/* Textlink neben einem Knopf: gleiche Trefferfläche */
+.knopfzeile > a:not(.knopf) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* Kopf --------------------------------------------------------------------- */
 
 .kopf {
   position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 10;
-  background: var(--papier);
-}
-
-.kopf--schwebt {
-  box-shadow:
-    0 1px 0 var(--linie),
-    var(--e1);
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--linie);
+  background: var(--weiss);
 }
 
 .kopf__innen {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  min-height: var(--kopf-hoehe);
-}
-
-@media (min-width: 1440px) {
-  .kopf__innen {
-    max-width: var(--satz);
-    padding-inline: 0;
-  }
+  gap: 24px;
+  height: var(--kopf);
 }
 
 .marke {
-  font-size: 1.0625rem;
-  font-stretch: var(--breit);
-  font-weight: 430;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.marke strong {
-  font-weight: 760;
-}
-
-.kopf__nav ul {
-  display: flex;
-  align-items: center;
-  gap: clamp(1.25rem, 2.4vw, 2.5rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kopf__nav a {
-  font-size: 0.9375rem;
+.marke:hover {
+  color: var(--text);
   text-decoration: none;
 }
 
-/* Unterstreichung läuft von links ein; der aktive Abschnitt bleibt unterstrichen */
-.kopf__nav a:not(.kopf__kontakt) {
-  padding-block: 6px;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
-  transition: background-size 0.2s ease;
-}
-
-.kopf__nav a:not(.kopf__kontakt):hover,
-.kopf__nav a.ist-aktiv {
-  background-size: 100% 1.5px;
-}
-
-/* Im Kontakt-Abschnitt ist der Knopf selbst der aktive Punkt: gefüllt wie beim Zeigen,
-   aber ohne Anheben */
-.kopf__nav .kopf__kontakt.ist-aktiv {
-  border-color: var(--rahmen);
-  background: var(--rahmen);
-  color: var(--auf-knopf);
-}
-
-.kopf__nav .kopf__kontakt {
+.kopf__menueknopf {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding-inline: 1em;
-  border: 1.5px solid var(--tinte);
-  border-radius: 2px;
-  font-weight: 560;
-  font-stretch: var(--halbbreit);
-}
-
-.kopf__nav .kopf__kontakt {
-  transition: transform 0.15s ease;
-}
-
-.kopf__nav .kopf__kontakt:hover {
-  border-color: var(--rahmen);
-  background: var(--rahmen);
-  box-shadow: var(--e1);
-  color: var(--auf-knopf);
-  text-decoration: none;
-  transform: translate(-1px, -1px);
-}
-
-/* Die vier Links brauchen rund 1140 px, dazu Reserve für die Scrollleiste; schmaler bräche jeder zweizeilig um */
-@media (max-width: 1169px) {
-  .nav-optional {
-    display: none;
-  }
-}
-
-/* Der fünfte Link braucht rund 1300 px, dazu Reserve für die Scrollleiste */
-@media (max-width: 1319px) {
-  .nav-breit {
-    display: none;
-  }
-}
-
-/* Die Kurzform beginnt so früh, dass Marke, Knopf und beide Schalter in eine Zeile passen */
-@media (max-width: 559px) {
-  .kopf__lang {
-    display: none;
-  }
-}
-
-/* Schalter hell/dunkel: gilt nur für diese Seite, ohne JavaScript ausgeblendet (dann gilt das
-   System). Gedrückt = dunkel: eingelassen, der Mond leuchtet. */
-.kopf__nav {
-  margin-left: auto;
-}
-
-.modus-schalter {
-  position: relative;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1.5px solid var(--linie-stark);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--tinte);
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-/* Trefferfläche 46 × 46 px (gemessen ab der Innenkante des 1,5-px-Rands) */
-.modus-schalter::before {
-  content: "";
-  position: absolute;
-  inset: -4.5px;
-}
-
-.modus-schalter:hover {
-  border-color: var(--tinte);
-}
-
-.modus-schalter:active {
-  translate: 1px 1px;
-}
-
-.modus-schalter svg {
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
-  shape-rendering: crispEdges;
-}
-
-.modus-schalter__sterne {
-  fill: transparent;
-}
-
-:root[data-theme="dark"] .modus-schalter {
-  background: var(--papier-tief);
-  box-shadow: var(--feld-schatten);
-  color: var(--kopie-gelb);
-}
-
-:root[data-theme="dark"] .modus-schalter__sterne {
-  fill: var(--tinte);
-}
-
-:root:not([data-theme]) .modus-schalter {
-  display: none;
-}
-
-/* Schalter Ton an/aus, links neben hell/dunkel und in derselben Machart. Ohne JavaScript per hidden
-   verborgen, klang.ts schaltet ihn frei. Gedrückt = Ton an: eingelassen, Schallbögen statt Kreuz.
-   Abstand zum Nachbarn 10 px, so berühren sich die beiden Trefferflächen nicht. */
-.ton-schalter {
-  position: relative;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-right: calc(10px - 1.5rem);
-  padding: 0;
-  border: 1.5px solid var(--linie-stark);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--tinte);
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-/* Trefferfläche 46 × 46 px wie beim Nachbarn */
-.ton-schalter::before {
-  content: "";
-  position: absolute;
-  inset: -4.5px;
-}
-
-.ton-schalter:hover {
-  border-color: var(--tinte);
-}
-
-.ton-schalter:active {
-  translate: 1px 1px;
-}
-
-.ton-schalter .ton-symbol {
-  width: 24px;
-  height: 24px;
-}
-
-.ton-schalter[aria-pressed="true"] {
-  background: var(--papier-tief);
-  box-shadow: var(--feld-schatten);
-  color: var(--ton-an);
-}
-
-/* Lautsprecher im 12er-Raster: aus mit Kreuz, an mit zwei Schallbögen */
-.ton-symbol {
-  fill: currentColor;
-  shape-rendering: crispEdges;
-}
-
-.ton-symbol__wellen,
-[aria-pressed="true"] > .ton-symbol .ton-symbol__aus {
-  display: none;
-}
-
-[aria-pressed="true"] > .ton-symbol .ton-symbol__wellen {
-  display: inline;
-}
-
-@media (max-width: 559px) {
-  .kopf__innen {
-    gap: 12px;
-  }
-
-  .ton-schalter {
-    margin-right: -2px;
-  }
-}
-
-/* Unter 360 px verborgen, dann gilt das System. Maßgeblich ist die Breite des Kopfs, nicht die des
-   Fensters: Eine klassische Scrollleiste nähme sonst den Platz, den der Schalter braucht. Die Media
-   Query bleibt für Browser ohne Container-Abfragen. */
-.kopf {
-  container: kopf / inline-size;
-}
-
-/* Schmal (390 bis 409 px): beide Schalter 36 px, Abstände 8 px. Die Trefferflächen bleiben bei
-   44 px und stoßen nur aneinander. Darunter fehlt der Platz für den Tonschalter. */
-@container kopf (390px <= width < 410px) {
-  .kopf__innen {
-    gap: 8px;
-  }
-
-  .modus-schalter,
-  .ton-schalter {
-    width: 36px;
-    height: 36px;
-  }
-
-  .ton-schalter {
-    margin-right: 0;
-  }
-
-  .ton-schalter::before {
-    inset: -4px -3.5px -4px -4.5px;
-  }
-}
-
-@media (max-width: 389px) {
-  .ton-schalter {
-    display: none;
-  }
-}
-
-@container kopf (max-width: 389px) {
-  .ton-schalter {
-    display: none;
-  }
-}
-
-@media (max-width: 359px) {
-  .modus-schalter {
-    display: none;
-  }
-}
-
-@container kopf (max-width: 359px) {
-  .modus-schalter {
-    display: none;
-  }
-}
-
-/* Breit: in der Achse der Passermarken im rechten Rand, der Satzspiegel des Kopfs bleibt frei.
-   Der Tonschalter steht 10 px links daneben, noch im Rand. Erst ab 1720 px bleiben zwischen ihm
-   und dem Satzspiegel mindestens 20 px, darunter stehen beide in der Zeile. */
-@media (min-width: 1720px) {
-  .modus-schalter,
-  .ton-schalter {
-    position: absolute;
-    top: calc((var(--kopf-hoehe) - 40px) / 2);
-    right: calc((100% - var(--satz-b)) / 2 - var(--marg-b) + clamp(20px, 2vw, 40px) - 5px);
-  }
-
-  .ton-schalter {
-    right: calc((100% - var(--satz-b)) / 2 - var(--marg-b) + clamp(20px, 2vw, 40px) - 5px + 50px);
-    margin-right: 0;
-  }
-}
-
-@media print {
-  .modus-schalter,
-  .ton-schalter {
-    display: none;
-  }
-}
-
-/* Hero ----------------------------------------------------------------- */
-
-.hero > .bogen {
-  padding-top: clamp(2.5rem, 1.5rem + 4vw, 6rem);
-}
-
-/* Formularlinierung hinter dem Hero, nach rechts auslaufend */
-@media (min-width: 1100px) {
-  .hero > .bogen::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: repeating-linear-gradient(to bottom, transparent 0 31px, var(--linierung) 31px 32px);
-    -webkit-mask-image: linear-gradient(to left, #000 0 35%, transparent 75%);
-    mask-image: linear-gradient(to left, #000 0 35%, transparent 75%);
-    pointer-events: none;
-  }
-}
-
-.hero__satz {
-  align-items: start;
-  row-gap: clamp(3rem, 2rem + 3vw, 4.5rem);
-}
-
-.hero > .bogen > .rasterkante {
-  margin-top: clamp(4rem, 2rem + 5vw, 7rem);
-}
-
-/* Ab 1280 px füllt der Hero den ersten Bildschirm, die Rasterkante sitzt an der Unterkante */
-@media (min-width: 1280px) {
-  .hero > .bogen {
-    padding-top: 0;
-  }
-
-  .hero__satz {
-    min-height: max(680px, calc(100svh - var(--kopf-hoehe) - 64px));
-    align-content: center;
-    align-items: center;
-    padding-block: 2rem 6vh;
-  }
-
-  .hero > .bogen > .rasterkante {
-    margin-top: 0;
-  }
-}
-
-/* Mit Marginalien beginnt der Satz oben mit fester Polsterung (Restraum nach unten), damit
-   die Versalhöhe der h1 wie in allen Abschnitten knapp unter der klebenden Randnummer „01“
-   steht (Kopf + 48 px). Zentriert rutschte sie auf hohen Bildschirmen weit darunter. */
-@media (min-width: 1600px) {
-  .hero__satz {
-    align-content: start;
-    padding-top: 48px;
-  }
-}
-
-.hero__text {
-  grid-column: 1 / span 7;
-  min-width: 0;
-}
-
-.hero h1 {
-  font-size: var(--t-display);
-  font-weight: 540;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
-}
-
-/* Dachzeile in der h1: Leistung und Ort für Leser und Suchmaschinen, im Ton der Kicker. Die h1 bleibt der
-   Satz darunter; die Zeile steht trotzdem in ihr, weil Google die h1 stärker gewichtet als einen Absatz. */
-.hero__dach {
-  display: block;
-  margin-bottom: 1.25rem;
-  color: var(--tinte-matt);
-  font-family: var(--pixel);
-  font-size: 20px;
-  font-weight: 400;
-  font-stretch: normal;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-}
-
-/* Auf dem Handy holt der Hero die Höhe der Dachzeile oben wieder herein, damit beide Knöpfe im ersten
-   Bildschirm bleiben wie vorher */
-@media (max-width: 600px) {
-  .hero > .bogen {
-    padding-top: 0.75rem;
-  }
-
-  .hero__dach {
-    margin-bottom: 0.5rem;
-  }
-}
-
-.hero__lead {
-  max-width: 36ch;
-  margin-top: clamp(1.75rem, 1rem + 1.4vw, 2.75rem);
-  font-size: var(--t-lead);
-  line-height: 1.45;
-}
-
-.hero__aktionen {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-top: clamp(2rem, 1.5rem + 1vw, 2.75rem);
-}
-
-.hero .knopf--voll {
-  position: relative;
-  box-shadow: var(--e1);
-}
-
-.hero .knopf--voll::after {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  box-shadow: var(--e2);
-  opacity: 0;
-  transition: opacity 0.24s ease;
-  pointer-events: none;
-}
-
-.hero .knopf--voll:hover::after {
-  opacity: 1;
-}
-
-.hero__telefon {
-  margin-top: 1.25rem;
-  color: var(--tinte-matt);
-  font-size: 1rem;
-}
-
-.hero__telefon a {
-  color: var(--tinte);
-  white-space: nowrap;
-}
-
-@media (max-width: 1100px) {
-  .hero__text {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Beleg (Hero-Formular) ------------------------------------------------- */
-
-/* Nur der Stapel liegt schräg; Bildunterschrift und Link stehen gerade wie der übrige Satz */
-.beleg {
-  --ausbruch: calc(var(--marg) * 0.4);
-  position: relative;
-  grid-column: 8 / -1;
-  justify-self: end;
-  width: min(680px, calc(100% + var(--ausbruch)));
-  min-width: 0;
-  margin: 0 calc(-1 * var(--ausbruch)) 0 0;
-}
-
-.beleg__stapel {
-  transform: rotate(-1.2deg);
-}
-
-/* Mit Marginalien endet der Ausbruch vor Passermarke und Blattvermerk (mind. 24 px Luft).
-   Bei schmalem Rand (1600–1680 px) bricht der Beleg deshalb weniger oder gar nicht aus. */
-@media (min-width: 1600px) {
-  .beleg {
-    --ausbruch: max(0px, min(var(--marg) * 0.4, var(--marg) - clamp(20px, 2vw, 40px) - 52px));
-  }
-}
-
-/* Unter dem Text: auf dem Tablet rechts gehängt, damit die Fläche nicht einseitig leer bleibt */
-@media (max-width: 1100px) {
-  .beleg {
-    grid-column: 1 / -1;
-    justify-self: end;
-    width: 100%;
-    max-width: 600px;
-    margin: 0;
-  }
-
-  .beleg__stapel {
-    transform: rotate(-0.6deg);
-  }
-}
-
-@media (max-width: 767px) {
-  .beleg {
-    justify-self: start;
-    max-width: 540px;
-  }
-}
-
-/* Ein Raster mit einer Zelle: Bogen und Markenebene liegen deckungsgleich übereinander */
-.beleg__stapel {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  container-type: inline-size;
-  padding: 0 4.5% 5.5% 0;
-}
-
-/* Kontaktschatten: wo der Stapel aufliegt */
-.beleg__stapel::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 10%;
-  bottom: -6px;
-  z-index: -1;
-  height: 22px;
-  background: radial-gradient(ellipse at 50% 0, var(--kontaktschatten), transparent 70%);
-  pointer-events: none;
-}
-
-.beleg__kopie,
-.beleg__bogen {
-  border-radius: 1px;
-}
-
-/* Die Kopien hängen beim Scrollen nach. Das läuft über translate,
-   transform gehört der Ausfüll-Animation. */
-.beleg__kopie {
-  position: absolute;
-  inset: 0 4.5% 5.5% 0;
-  box-shadow: var(--e1);
-  pointer-events: none;
-}
-
-.beleg__kopie--gelb {
-  background: var(--kopie-gelb);
-  transform: translate(2.1%, 2.3%) rotate(0.7deg);
-  translate: 0 calc(var(--lag, 0) * 10px);
-}
-
-.beleg__kopie--rosa {
-  background: var(--kopie-rosa);
-  transform: translate(4.2%, 4.5%) rotate(1.4deg);
-  translate: 0 calc(var(--lag, 0) * 20px);
-}
-
-.beleg__kopie--kohle {
-  background:
-    linear-gradient(115deg, transparent 40%, var(--kohle-schimmer) 50%, transparent 60%),
-    var(--tinte-tief);
-  transform: translate(-0.8%, 1.2%) rotate(-0.5deg);
-  translate: 0 calc(var(--lag, 0) * 5px);
-}
-
-.beleg__bogen {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-area: 1 / 1;
-  padding: 7cqi 7cqi 7.5cqi;
-  background: var(--insel-licht), var(--bogen);
-  box-shadow: var(--e3);
-  font-size: max(8.5px, 2.45cqi);
-  line-height: 1.35;
-}
-
-/* Schnittmarken: deckungsgleich mit dem Bogen, 12 px außerhalb seiner Ecken. Sie drehen
-   mit dem Beleg und liegen hinter den Kopien, die sie unten rechts verdecken. */
-.beleg__marken {
-  position: relative;
-  z-index: -1;
-  grid-area: 1 / 1;
-  pointer-events: none;
-}
-
-.schnittmarke {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .schnittmarke {
-    position: absolute;
-    display: block;
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: var(--tinte);
-    stroke-width: 1;
-    opacity: 0.35;
-  }
-
-  .schnittmarke--ol {
-    top: -12px;
-    left: -12px;
-  }
-
-  .schnittmarke--or {
-    top: -12px;
-    right: -12px;
-    transform: scaleX(-1);
-  }
-
-  .schnittmarke--ul {
-    bottom: -12px;
-    left: -12px;
-    transform: scaleY(-1);
-  }
-
-  .schnittmarke--ur {
-    bottom: -12px;
-    right: -12px;
-    transform: scale(-1);
-  }
-}
-
-.beleg__absender {
-  display: inline-block;
-  padding-bottom: 0.2em;
-  border-bottom: 1px solid var(--linie);
-  color: var(--tinte-matt);
-  font-size: max(8px, 2.1cqi);
-}
-
-.beleg__titel {
-  margin-top: 5cqi;
-  font-size: 6.2cqi;
-  font-stretch: var(--breit);
-  font-weight: 560;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-.beleg__meta {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr;
-  gap: 0 4cqi;
-  margin: 5cqi 0 0;
-}
-
-.beleg__meta > div,
-.beleg__empfaenger {
-  display: grid;
-  gap: 0.35em;
-}
-
-.beleg__meta dt,
-.beleg__empfaenger > span:first-child,
-.beleg__tabelle th,
-.beleg__summen dt {
-  color: var(--tinte-matt);
-  font-size: max(8px, 2.05cqi);
-  font-weight: 400;
-}
-
-.beleg__meta dd {
-  margin: 0;
-  min-height: 1.5em;
-  border-bottom: 1px solid var(--linie);
-}
-
-.beleg__empfaenger {
-  margin-top: 4.2cqi;
-}
-
-.beleg__empfaenger > span:not(:first-child) {
-  display: block;
-  min-height: 1.5em;
-  border-bottom: 1px solid var(--linie);
-}
-
-/* Ausgefüllte Werte: wie vom Drucker gesetzt */
-[data-wert] {
-  display: inline-block;
-  font-size: max(9px, 2.75cqi);
-  font-stretch: var(--schmal);
-  font-weight: 520;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.beleg__tabelle {
-  width: 100%;
-  margin-top: 5cqi;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.beleg__tabelle th {
-  padding: 0 0 0.6em;
-  border-bottom: 1px solid var(--linie-stark);
-  text-align: left;
-}
-
-.beleg__tabelle td {
-  padding: 0.7em 0 0.55em;
-  border-bottom: 1px solid var(--linie);
-  vertical-align: baseline;
-}
-
-.beleg__tabelle th:first-child,
-.beleg__tabelle td:first-child {
-  width: 9%;
-}
-
-.beleg__tabelle .rechts {
-  text-align: right;
-}
-
-.beleg__tabelle td + td,
-.beleg__tabelle th + th {
-  padding-left: 2cqi;
-}
-
-.beleg__summen {
-  display: grid;
-  gap: 0.15em;
-  width: 58%;
-  margin: 3.5cqi 0 0 auto;
-}
-
-.beleg__summen > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1em;
-  padding: 0.35em 0;
-}
-
-.beleg__summen dd {
-  margin: 0;
-}
-
-.beleg__summen .gesamt {
-  margin-top: 0.3em;
-  border-bottom: 3px double var(--tinte);
-}
-
-.beleg__summen .gesamt dt {
-  color: var(--tinte);
-  font-weight: 600;
-}
-
-.beleg__summen .gesamt [data-wert] {
-  font-weight: 680;
-}
-
-.beleg__fuss {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1em;
-  margin-top: 6cqi;
-  color: var(--tinte-matt);
-  font-size: max(8px, 2.05cqi);
-}
-
-.beleg__format {
-  padding: 0.35em 0.7em;
-  border: 1px solid var(--linie-stark);
-  border-radius: 2px;
-  color: var(--tinte);
-  font-weight: 560;
-}
-
-/* Der Stempel sitzt im freien Feld links neben den Summen */
-.stempel {
-  position: absolute;
-  left: 5.5%;
-  bottom: 12.5%;
-  width: 37%;
-  height: auto;
-  color: var(--stempel);
-  mix-blend-mode: multiply;
-  transform: rotate(-8deg);
-  transform-origin: 50% 50%;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.stempel text {
-  font-family: var(--schrift);
-  font-stretch: var(--breit);
-}
-
-/* Beleg: Stempeln und Ablage ---------------------------------------------------
-   Alle Akten liegen im selben Rasterfeld übereinander, der Bogen ist so hoch wie die höchste.
-   Sichtbar ist nur die aktive; ohne JavaScript ist das die Rechnung mit statischem Stempel. */
-.beleg__akte {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-
-.beleg__akte:not([data-aktiv]) {
-  visibility: hidden;
-}
-
-/* Tagesübersicht am Ende: abgestempelte Akten mit Haken */
-.beleg__akte--abschluss {
-  display: flex;
-  flex-direction: column;
-}
-
-.beleg__akte--abschluss .beleg__absender {
-  align-self: flex-start;
-}
-
-/* Der Fuß steht unten wie auf den anderen Akten, darüber ist Platz für den letzten Stempel */
-.beleg__akte--abschluss .beleg__fuss {
-  margin-top: auto;
-}
-
-.beleg__uebersicht {
-  margin: 5cqi 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--linie-stark);
-}
-
-.beleg__uebersicht li {
-  display: grid;
-  grid-template-columns: 9% minmax(0, 1fr) auto;
-  gap: 2cqi;
-  align-items: baseline;
-  padding: 0.7em 0 0.55em;
-  border-bottom: 1px solid var(--linie);
-}
-
-.beleg__haken [data-wert] {
-  color: var(--stempel);
-  font-weight: 700;
-}
-
-.beleg__stand {
-  color: var(--tinte-matt);
-}
-
-/* Filter der Tinte: unsichtbar, aber nicht display: none (sonst fehlt er in Firefox) */
-.beleg__tinten {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-/* Mit JavaScript setzt der Besucher den Stempel; der statische bleibt bis dahin verborgen */
-.stempeln [data-beleg] .stempel--vorlage {
-  visibility: hidden;
-}
-
-.ist-stempelbar .stempel--vorlage {
-  display: none;
-}
-
-/* Abdrücke sitzen an der Klickstelle, Lage und Drehung setzt das Skript */
-.stempel--abdruck {
-  bottom: auto;
-  transform: none;
-}
-
-/* Der Knopf liegt deckungsgleich über dem Bogen und dreht mit dem Stapel */
-.beleg__stempelknopf {
-  position: relative;
-  z-index: 2;
-  grid-area: 1 / 1;
-  margin: 0;
-  padding: 0;
+  min-height: 44px;
+  margin-right: -10px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 1px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Der Rahmen liegt innen auf dem Bogen: Papier trägt die Inseltinte hell wie nachts, außen
-   verschwände die Seitenfarbe nachts auf den hellen Durchschlägen */
-.beleg__stempelknopf:focus-visible {
-  outline: 2px dashed var(--insel-tinte);
-  outline-offset: -8px;
-}
-
-/* Der Stempel in der Hand ersetzt den Mauszeiger, sobald er unter ihm angekommen ist */
-.beleg.ist-folgt .beleg__stempelknopf {
-  cursor: none;
-}
-
-/* Geist: die abgestempelte Akte samt Durchschlägen auf dem Weg in die Ablage */
-.beleg__geist {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 0 4.5% 5.5% 0;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-/* Schreibtisch unter dem Stapel: Stempelkissen links, Ablage rechts. Er liegt über dem
-   Stapel, so fällt das Blatt hinter die Lippe der Ablage. */
-.beleg__tisch {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  height: 58px;
-  margin-top: 14px;
-  padding: 0 4.5% 0 3%;
-}
-
-.stempelkissen {
-  position: relative;
-  width: 19%;
-  min-width: 60px;
-  height: 20px;
-  border: 2px solid var(--rahmen);
-  border-radius: 5px;
-  background: var(--feld);
-  box-shadow: 3px 3px 0 var(--versatz);
-}
-
-.stempelkissen__filz {
-  position: absolute;
-  inset: 3px;
-  border-radius: 2px;
-  background:
-    radial-gradient(ellipse at 38% 30%, rgb(255 255 255 / 0.22), transparent 60%),
-    var(--stempel-flaeche);
-}
-
-.ablage {
-  position: relative;
-  width: 30%;
-  max-width: 200px;
-  height: 46px;
-}
-
-/* Rückwand */
-.ablage::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  right: 6%;
-  bottom: 16px;
-  left: 6%;
-  border: 2px solid var(--rahmen);
-  border-bottom: 0;
-  border-radius: 3px 3px 0 0;
-  background: var(--papier-tief);
-}
-
-.ablage__blaetter {
-  position: absolute;
-  right: 13%;
-  bottom: 12px;
-  left: 13%;
-  height: 26px;
-}
-
-.ablage__blatt {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 24px;
-  border-radius: 1px;
-  background: var(--insel-bogen);
-  box-shadow: var(--e1);
-  transform: translateY(calc(var(--i, 0) * -2px)) rotate(var(--dreh, 0deg));
-}
-
-/* Angedeuteter Stempel auf jedem abgelegten Blatt */
-.ablage__blatt::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: 14%;
-  width: 34%;
-  height: 8px;
-  border: 1.5px solid var(--insel-stempel);
-  border-radius: 2px;
-  opacity: 0.85;
-  transform: rotate(-8deg);
-}
-
-.ablage__lippe {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 22px;
-  padding: 0 8px;
-  border: 2px solid var(--rahmen);
-  background: var(--bogen);
-  box-shadow: 3px 3px 0 var(--versatz);
-  color: var(--tinte);
-  font-family: var(--pixel);
-  font-size: 16px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.ablage__zaehler {
-  display: inline-block;
-  min-width: 2ch;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-/* Der Handstempel: so breit wie sein Abdruck (37 % des Bogens, der 95,5 % des Stapels misst).
-   Die Mitte seiner Unterkante ist der Punkt, an dem er abdruckt; dort setzt das Skript ihn hin. */
-.stempelgriff {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
-  width: calc(37% * 0.955);
-  translate: -50% -100%;
-  transform-origin: 50% 100%;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.stempelgriff__koerper {
-  position: relative;
-  transform-origin: 50% 100%;
-}
-
-.stempelgriff__koerper svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-/* Eigener Schatten: Lage und Deckkraft zeigen die Höhe über dem Papier */
-.stempelgriff__schatten {
-  position: absolute;
-  right: 4%;
-  bottom: -7px;
-  left: 4%;
-  height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(var(--sch) / 0.6), transparent);
-  opacity: 0.5;
-}
-
-.griff-stopp--glanz {
-  stop-color: var(--griff-holz-glanz);
-}
-
-.griff-stopp--licht {
-  stop-color: var(--griff-holz-licht);
-}
-
-.griff-stopp--holz {
-  stop-color: var(--griff-holz);
-}
-
-.griff-stopp--tief {
-  stop-color: var(--griff-holz-tief);
-}
-
-.stempelgriff__knauf {
-  fill: url(#griff-knauf);
-}
-
-.stempelgriff__hals {
-  fill: url(#griff-hals);
-}
-
-.stempelgriff__kragen {
-  fill: var(--griff-holz-tief);
-}
-
-.stempelgriff__block {
-  fill: url(#griff-holz);
-}
-
-.stempelgriff__kante {
-  fill: var(--griff-holz-glanz);
-  opacity: 0.6;
-}
-
-.stempelgriff__etikett {
-  fill: var(--griff-etikett);
-}
-
-.stempelgriff__text {
-  fill: var(--insel-stempel);
-  font-family: var(--schrift);
-  font-stretch: var(--breit);
-}
-
-.stempelgriff__gummi {
-  fill: var(--griff-gummi);
-}
-
-.stempelgriff__tinte {
-  fill: var(--insel-stempel);
-}
-
-@media (max-width: 767px) {
-  .beleg__tisch {
-    height: 48px;
-    margin-top: 10px;
-  }
-
-  .ablage {
-    width: 36%;
-  }
-
-  .ablage__lippe {
-    font-size: 14px;
-  }
-}
-
-/* Hohe Kontraste: kein gemalter Stempel, dann bleibt auch der Mauszeiger */
-@media (forced-colors: active) {
-  .stempelgriff {
-    display: none;
-  }
-
-  .beleg.ist-folgt .beleg__stempelknopf {
-    cursor: pointer;
-  }
-}
-
-.beleg figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1.25rem;
-  padding-right: 4.5%;
-  color: var(--tinte-matt);
-  font-size: var(--t-klein);
-}
-
-.beleg figcaption > span {
-  text-wrap: balance;
-}
-
-/* Mit Stempel wechselt der Text je Akte; die feste Mindesthöhe hält den Hero ruhig */
-.beleg.ist-stempelbar figcaption {
-  min-height: 5em;
-  align-content: flex-start;
-}
-
-.beleg__unterschrift {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.3rem;
-}
-
-.beleg__hinweis {
-  color: var(--tinte);
-  font-weight: 560;
-}
-
-.beleg__hinweis .nur-maus {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .beleg__hinweis .nur-maus {
-    display: inline;
-  }
-
-  .beleg__hinweis .nur-touch {
-    display: none;
-  }
-}
-
-.beleg__kontakt {
-  color: var(--tinte);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-}
-
-.beleg__kontakt:hover {
-  text-decoration-thickness: 2px;
-}
-
-.beleg__nochmal {
-  padding: 0;
-  border: 0;
+  border-radius: var(--radius);
   background: none;
-  color: var(--tinte);
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  color: var(--text);
+  font-weight: 600;
   cursor: pointer;
 }
 
-.beleg__nochmal:hover {
-  text-decoration-thickness: 2px;
+.kopf__menueknopf:hover {
+  color: var(--akzent);
 }
 
-/* Vor dem Start der Animation: Werte noch nicht gedruckt.
-   Die Klasse setzt ein Inline-Skript im Kopf; fällt das Hauptskript aus,
-   nimmt es die Klasse nach kurzer Zeit wieder weg. */
-.bewegung [data-beleg] [data-wert] {
-  clip-path: inset(0 100% 0 0);
-}
-
-.bewegung [data-beleg] .beleg__kopie {
-  transform: none;
-}
-
-/* Papier unter der Lampe ------------------------------------------------------
-   Abbildungen echter Papiere (Rechnung, Beleg aus dem Check, Foto-Abzug) bleiben in beiden
-   Darstellungen Papier. Hell sind die --insel-Werte die Seitenwerte, dunkel gedämpftes Papier. */
-.beleg__kopie,
-.beleg__bogen,
-.zettel__kopie,
-.zettel__bogen,
-.bild-fenster .fenster__inhalt {
-  --bogen: var(--insel-bogen);
-  --tinte: var(--insel-tinte);
-  --tinte-matt: var(--insel-matt);
-  --linie: var(--insel-linie);
-  --linie-stark: var(--insel-linie-stark);
-  --hauch: var(--insel-hauch);
-  --kopie-gelb: var(--insel-gelb);
-  --kopie-rosa: var(--insel-rosa);
-  --tinte-tief: var(--insel-kohle);
-  --stempel: var(--insel-stempel);
-  --fokus: var(--insel-tinte);
-  color: var(--tinte);
-}
-
-/* Retro-Fenster ----------------------------------------------------------- */
-
-.fenster {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border: 2px solid var(--rahmen);
-  background: var(--bogen);
-  box-shadow: var(--e-retro);
-  color: var(--tinte);
-}
-
-.fenster[hidden] {
-  display: none;
-}
-
-.fenster__titel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 34px;
-  padding: 4px 6px 4px 12px;
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-  font-family: var(--pixel);
-  font-size: 20px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.fenster__titeltext {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.fenster__zu {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0 0 2px;
-  border: 2px solid var(--auf-rahmen);
-  border-radius: 0;
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-  font-family: var(--pixel);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.fenster__zu:hover {
-  background: var(--auf-rahmen);
-  color: var(--rahmen);
-}
-
-.fenster__zu:focus-visible {
-  outline: 2px solid var(--auf-rahmen);
-  outline-offset: 2px;
-}
-
-.fenster__inhalt {
-  min-width: 0;
-  padding: clamp(16px, 2.4vw, 26px);
-}
-
-.fenster__status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding: 5px 12px;
-  border-top: 2px solid var(--rahmen);
-  background: var(--papier);
-  font-family: var(--pixel);
-  font-size: 18px;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-}
-
-.retro-knopf {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  padding: 6px 16px;
-  border: 2px solid var(--rahmen);
-  border-radius: 0;
-  background: var(--bogen);
-  box-shadow: 3px 3px 0 var(--versatz);
-  color: var(--tinte);
-  font-family: var(--pixel);
-  font-size: 20px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    transform 0.06s ease,
-    box-shadow 0.06s ease;
-}
-
-.retro-knopf:hover {
-  background: var(--papier);
-}
-
-.retro-knopf:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--versatz);
-}
-
-.retro-knopf--voll,
-.retro-knopf--voll:hover {
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-}
-
-.retro-knopf:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: 3px 3px 0 var(--versatz);
-}
-
-.pixel-icon {
-  flex: none;
-  width: 32px;
-  height: 32px;
-}
-
-/* Problem: Meldungen auf dem Schreibtisch --------------------------------- */
-
-/* Das Nacht-Band ist der Schreibtisch, die Meldungen liegen frei darauf */
-.problem__titel {
-  grid-column: 1 / span 9;
-  font-size: var(--t-statement);
-}
-
-/* Der Schreibtisch ist die zweite Zeile des Bands: im Satzspiegel, ab 1600 px über die Ränder */
-.bogen > .schreibtisch {
-  grid-column: satz;
-  grid-row: 2;
-}
-
-.schreibtisch {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 44px);
-  align-items: start;
-  margin-top: clamp(2.5rem, 1.5rem + 3vw, 5rem);
-}
-
-.meldung--2 {
-  margin-top: clamp(0px, 4vw, 56px);
-}
-
-.meldung--3 {
-  margin-top: clamp(0px, 1.6vw, 22px);
-}
-
-.meldung--leer {
-  grid-column: 1 / -1;
-  justify-self: start;
-  max-width: 560px;
-  margin-top: 0;
-}
-
-.geist {
-  display: none;
-}
-
-@media (min-width: 1280px) {
-  .schreibtisch {
-    position: relative;
-    display: block;
-    min-height: clamp(360px, 20vw, 420px);
-  }
-
-  .meldung {
-    position: absolute;
-  }
-
-  .schreibtisch .meldung--1 {
-    left: 0;
-    top: 0;
-    width: min(33%, 440px);
-    margin: 0;
-  }
-
-  .schreibtisch .meldung--2 {
-    left: 31%;
-    top: 104px;
-    z-index: 3;
-    width: min(31%, 420px);
-    margin: 0;
-  }
-
-  .schreibtisch .meldung--3 {
-    right: 0;
-    top: 28px;
-    width: min(34%, 460px);
-    margin: 0;
-  }
-
-  .schreibtisch .meldung--leer {
-    left: 50%;
-    top: 15%;
-    width: min(560px, 90%);
-    max-width: none;
-    translate: -50% 0;
-  }
-
-  /* Geisterfenster: weitere Altlasten im Hintergrund */
-  .geist {
-    position: absolute;
-    z-index: 0;
-    display: block;
-    border: 2px solid var(--geist-rand);
-    pointer-events: none;
-  }
-
-  .geist span {
-    display: block;
-    height: 34px;
-    background: var(--geist-leiste);
-  }
-
-  .geist--a {
-    left: 18%;
-    top: -28px;
-    width: 300px;
-    height: 180px;
-  }
-
-  .geist--b {
-    right: 22%;
-    top: 160px;
-    width: 340px;
-    height: 200px;
-  }
-}
-
-/* Breit: Der Schreibtisch beginnt in der Flucht der Überschrift und bricht nach rechts in
-   den Rand aus wie Beleg und Formular. Die Marginalien laufen neben beiden Zeilen mit,
-   so streckt ihre Höhe die Überschriftenzeile nicht. */
-@media (min-width: 1600px) {
-  .band--nacht > .rand {
-    grid-row: 1 / span 2;
-  }
-
-  .bogen > .schreibtisch {
-    grid-column: satz-start / rand-r-end;
-    min-height: clamp(400px, 22vw, 480px);
-  }
-
-  .schreibtisch .meldung--1 {
-    left: 0;
-    width: min(30%, 560px);
-  }
-
-  .schreibtisch .meldung--2 {
-    left: 34%;
-    top: 112px;
-    width: min(28%, 540px);
-  }
-
-  .schreibtisch .meldung--3 {
-    right: 2%;
-    top: 32px;
-    width: min(30%, 580px);
-  }
-
-  .geist--a {
-    left: 20%;
-    width: 360px;
-    height: 210px;
-  }
-
-  .geist--b {
-    right: 24%;
-    width: 400px;
-    height: 230px;
-  }
-}
-
-.meldung__text {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.meldung__text p {
-  min-width: 0;
-}
-
-.meldung__knoepfe {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-@media (max-width: 900px) {
-  .schreibtisch {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .meldung--2,
-  .meldung--3 {
-    margin-top: 0;
-  }
-
-  .meldung--2 {
-    margin-left: 18px;
-  }
-
-  .meldung--3 {
-    margin-left: 6px;
-  }
-}
-
-/* Desktop: Mit Script wird der Schreibtisch zum Bildschirm eines alten Büro-PCs.
-   Lage (left/top), Stapel (z-index) und Höhe (--desktop-hoehe) setzt
-   src/scripts/meldungen.ts; transform bleibt frei für GSAP. */
-.schreibtisch.schreibtisch--desktop {
-  position: relative;
-  display: block;
-  height: var(--desktop-hoehe, clamp(520px, 42vw, 640px));
-  min-height: 0;
-  /* clip statt hidden: kein Scroll-Container, den der Fokus verschieben könnte */
-  overflow: hidden;
-  overflow: clip;
-  isolation: isolate;
-  border: 2px solid var(--geist-rand);
-  background: color-mix(in srgb, var(--tinte-nacht) 55%, transparent);
-}
-
-.schreibtisch--desktop:focus {
-  outline: none;
-}
-
-/* Der Hintergrund des alten PCs: Wiesenhügel unter blauem Himmel in vollen Farben (die Fenster
-   liegen deckend darüber). Ohne Skript (Fenster im Raster) bleibt er aus. */
-.bliss {
-  display: none;
-}
-
-.schreibtisch.schreibtisch--desktop .bliss {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
+/* Handy: das Menü liegt als Popover unter dem Kopf */
+.menue {
+  position: fixed;
+  inset: var(--kopf) 0 auto;
   width: 100%;
-  height: 100%;
-  opacity: 0.94;
-  pointer-events: none;
-}
-
-/* Nachts abgedunkelt statt durchscheinend: brightness() hält Blau und Grün satt, wo opacity
-   sie mit dem Nachtband zu Grau vermischen würde. Dieselben Selektoren, mit denen Base.astro
-   nacht.css einhängt. */
-:root[data-theme="dark"] .schreibtisch.schreibtisch--desktop .bliss {
-  opacity: 1;
-  filter: brightness(0.7) saturate(0.95);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .schreibtisch.schreibtisch--desktop .bliss {
-    opacity: 1;
-    filter: brightness(0.7) saturate(0.95);
-  }
-}
-
-.schreibtisch.schreibtisch--desktop .meldung {
-  position: absolute;
-  right: auto;
   max-width: none;
+  height: auto;
+  max-height: calc(100dvh - var(--kopf));
   margin: 0;
-  translate: none;
-}
-
-.schreibtisch.schreibtisch--desktop .meldung--dialog {
-  width: min(100% - 24px, 400px);
-}
-
-.schreibtisch.schreibtisch--desktop .meldung--leer {
-  width: min(100% - 24px, 560px);
-}
-
-@media (min-width: 1280px) {
-  .schreibtisch.schreibtisch--desktop .meldung--neu:not(.meldung--dialog) {
-    width: min(32%, 440px);
-  }
-
-  .schreibtisch--desktop .geist--a {
-    top: 12px;
-  }
-}
-
-@media (max-width: 1279px) {
-  .schreibtisch.schreibtisch--desktop .meldung:not(.meldung--dialog, .meldung--leer) {
-    width: min(46%, 420px);
-  }
-}
-
-@media (max-width: 899px) {
-  .schreibtisch.schreibtisch--desktop {
-    height: var(--desktop-hoehe, 560px);
-  }
-
-  .schreibtisch.schreibtisch--desktop .meldung:not(.meldung--dialog, .meldung--leer) {
-    width: min(100% - 28px, 420px);
-  }
-
-  .schreibtisch--desktop .meldung__text p {
-    font-size: 0.9375rem;
-  }
-}
-
-/* Wie ein echter Dialog: kein Text zum Markieren; lange Dateinamen brechen um statt hinauszulaufen */
-.schreibtisch--desktop .meldung {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.schreibtisch--desktop .meldung__text p {
-  overflow-wrap: anywhere;
-}
-
-/* Titelleiste: Griff zum Ziehen, inaktive Fenster gedimmt */
-.schreibtisch--desktop .fenster__titel {
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* Der Tabstopp sitzt auf dem Titeltext; er füllt die Leiste bis zum ×, der Fokusring umrahmt die ganze Leiste */
-.schreibtisch--desktop .fenster__titeltext {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.schreibtisch--desktop .fenster__titeltext:focus-visible {
-  outline: 2px dashed var(--auf-rahmen);
-  outline-offset: 2px;
-}
-
-@supports selector(:has(a)) {
-  .schreibtisch--desktop .fenster__titeltext:focus-visible {
-    outline: none;
-  }
-
-  .schreibtisch--desktop .fenster__titel:has(> .fenster__titeltext:focus-visible) {
-    outline: 2px dashed var(--auf-rahmen);
-    outline-offset: -5px;
-  }
-}
-
-.schreibtisch--desktop .meldung:not(.meldung--aktiv) > .fenster__titel,
-.schreibtisch--desktop .meldung--haengt > .fenster__titel {
-  background: var(--rahmen-matt);
-}
-
-.schreibtisch--desktop .meldung:not(.meldung--aktiv) .fenster__zu:not(:hover) {
-  background: transparent;
-}
-
-/* Keine Rückmeldung: das Fenster wird blass, der ganze Bildschirm wartet */
-.schreibtisch--desktop .meldung--haengt {
-  opacity: 0.6;
-}
-
-.schreibtisch.schreibtisch--wartet,
-.schreibtisch.schreibtisch--wartet * {
-  cursor: progress;
-}
-
-.schreibtisch.schreibtisch--zieht,
-.schreibtisch.schreibtisch--zieht * {
-  cursor: grabbing;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-/* Ein Dialog liegt über dem Fenster: Seine Titelleiste blinkt, wenn man daneben klickt */
-.meldung--blinkt > .fenster__titel {
-  animation: meldung-blinken 0.2s linear 3;
-}
-
-@keyframes meldung-blinken {
-  0%,
-  49% {
-    background: var(--rahmen-matt);
-  }
-}
-
-/* Fortschritt aus Kästchen */
-.fortschritt {
-  display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: 3px;
-  height: 28px;
-  margin-top: 18px;
-  padding: 3px;
-  border: 2px solid var(--rahmen);
-  background: var(--feld);
-  box-shadow: var(--feld-schatten);
-}
-
-.fortschritt span.voll {
-  background: var(--rahmen);
-}
-
-.fortschritt__zahl {
-  margin-top: 8px;
-  font-family: var(--pixel);
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  text-align: right;
-}
-
-/* Taskleiste: Feierabend, offene Fenster, Zähler und Uhr */
-.taskleiste {
-  --fokus: var(--tinte);
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 44px;
-  padding: 4px 6px;
-  border-top: 2px solid var(--fenster-auf-nacht);
-  background: var(--bogen);
-  color: var(--tinte);
-  font-family: var(--pixel);
-  font-size: 18px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.taskleiste[hidden] {
-  display: none;
-}
-
-.taskleiste button {
-  border-radius: 0;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-}
-
-.taskleiste button:focus-visible {
-  outline: 2px solid var(--fokus);
-  outline-offset: -6px;
-}
-
-.taskleiste__feierabend {
-  flex: none;
-  height: 32px;
-  padding: 0 12px 2px;
-  border: 2px solid var(--rahmen);
-  background: var(--rahmen);
-  box-shadow: 2px 2px 0 var(--versatz);
-  color: var(--auf-rahmen);
-}
-
-.taskleiste .taskleiste__feierabend:focus-visible {
-  outline-color: var(--auf-rahmen);
-}
-
-.taskleiste__feierabend:active {
-  translate: 2px 2px;
-  box-shadow: none;
-}
-
-.taskleiste__fenster {
-  display: flex;
-  flex: 1 1 auto;
-  gap: 4px;
-  min-width: 0;
-  padding: 2px 2px 2px 0;
-  overflow: hidden;
-}
-
-.taskleiste__eintrag {
-  display: flex;
-  flex: 0 1 168px;
-  align-items: center;
-  gap: 6px;
-  min-width: 30px;
-  height: 32px;
-  padding: 0 8px 2px;
-  border: 2px solid var(--rahmen);
-  background: var(--bogen);
-  box-shadow: 2px 2px 0 var(--versatz);
-  color: var(--tinte);
-  text-align: left;
-}
-
-.taskleiste__eintrag:hover {
-  background: var(--papier);
-}
-
-.taskleiste__eintrag[aria-pressed="true"] {
-  translate: 2px 2px;
-  background: var(--papier);
-  box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--versatz) 30%, transparent);
-}
-
-.taskleiste__eintrag .pixel-icon {
-  width: 16px;
-  height: 16px;
-}
-
-.taskleiste__eintrag span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.taskleiste__info {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  height: 32px;
-  padding: 0 10px 2px;
-  border: 1px solid var(--linie-stark);
-  background: var(--feld);
-  box-shadow: var(--feld-schatten);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* Tonschalter im Infobereich: nur das Symbol, ohne Rahmen. Trefferfläche 44 × 44 px, seitlich
-   bleibt sie im Abstand zu Zähler und Uhr. */
-.taskleiste__ton {
-  position: relative;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 26px;
-  height: 22px;
-  margin-top: 2px; /* gleicht das untere Polster des Infobereichs aus, das der Schrift gilt */
-  padding: 0;
+  padding: 8px var(--rand) 28px;
+  overflow: auto;
   border: 0;
-  background: transparent;
-  color: inherit;
+  border-bottom: 1px solid var(--linie);
+  background: var(--weiss);
+  color: var(--text);
 }
 
-.taskleiste__ton::before {
-  content: "";
-  position: absolute;
-  inset: -11px -9px;
+.menue::backdrop {
+  background: rgb(21 21 28 / 0.24);
 }
 
-.taskleiste__ton:active {
-  translate: 1px 1px;
-}
-
-.taskleiste__ton[aria-pressed="true"] {
-  color: var(--ton-an);
-}
-
-.taskleiste .taskleiste__ton:focus-visible {
-  outline-offset: 0;
-}
-
-.taskleiste__ton .ton-symbol {
-  width: 18px;
-  height: 18px;
-}
-
-@media (max-width: 639px) {
-  .taskleiste {
-    gap: 4px;
-    padding-inline: 4px;
-  }
-
-  .taskleiste__feierabend {
-    padding-inline: 6px;
-  }
-
-  /* Einträge schrumpfen gleichmäßig, statt rechts abgeschnitten zu werden */
-  .taskleiste__fenster {
-    gap: 3px;
-  }
-
-  .taskleiste__eintrag {
-    flex: 0 1 34px;
-    justify-content: center;
-    min-width: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .taskleiste__eintrag .pixel-icon {
-    flex: none;
-  }
-
-  .taskleiste__eintrag span {
-    display: none;
-  }
-
-  .taskleiste__info {
-    gap: 6px;
-    padding-inline: 6px;
-  }
-}
-
-/* Sehr schmal (unter 360 px) braucht die Taskleiste den Platz für die Fenster, nicht für die Uhr */
-@media (max-width: 359px) {
-  .taskleiste__uhr {
-    display: none;
-  }
-}
-
-@media (pointer: coarse) {
-  .taskleiste {
-    height: 50px;
-  }
-
-  .taskleiste__feierabend,
-  .taskleiste__eintrag,
-  .taskleiste__info {
-    height: 40px;
-  }
-}
-
-.problem__band {
-  padding-top: clamp(3.5rem, 2rem + 4vw, 7rem);
-}
-
-.problem__satz {
-  grid-column: 1 / span 10;
-  font-size: var(--t-statement);
-  font-stretch: var(--breit);
-  font-weight: 520;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.problem__text {
-  grid-column: 5 / -1;
-  margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
-  color: var(--tinte-matt);
-}
-
-.problem__text p + p {
-  margin-top: 1rem;
-}
-
-.problem__text p:first-child {
-  color: var(--tinte);
-}
-
-@media (min-width: 1100px) {
-  .problem__text {
-    column-count: 2;
-    column-gap: var(--spalt);
-  }
-
-  .problem__text p {
-    break-inside: avoid;
-  }
-}
-
-@media (max-width: 960px) {
-  .problem__satz,
-  .problem__text {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Zeitfresser-Check ----------------------------------------------------- */
-
-/* Der Check ist ein kleines Spiel und bekommt die volle Breite:
-   Kopf oben, darunter das Fenster mit Spielfeld links und Ergebnis rechts. */
-.check__kopf {
-  grid-column: 1 / -1;
-}
-
-.check__kopf p {
-  max-width: 60ch;
-}
-
-/* Der Abstand zur Überschrift kommt allein aus dem gap des Kopfs, wie in den übrigen Abschnitten */
-.check__kopf .kicker {
-  margin-bottom: 0;
-}
-
-@media (min-width: 1100px) {
-  .check__kopf {
-    grid-template-columns: subgrid;
-    align-items: end;
-  }
-
-  .check__kopf > * {
-    grid-column: 1 / -1;
-  }
-
-  /* oben, damit der Kicker direkt über ihr bleibt, auch wenn die Einleitung höher ist */
-  .check__kopf h2 {
-    grid-column: 1 / span 6;
-    align-self: start;
-  }
-
-  .check__kopf > p:not(.kicker) {
-    grid-column: 8 / -1;
-  }
-}
-
-.check__band {
-  padding-bottom: calc(var(--abstand) * 0.75);
-}
-
-.check__fenster {
-  grid-column: 1 / -1;
-  box-shadow: var(--e-retro-tief);
-  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
-}
-
-.check__buehne {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
-  gap: clamp(24px, 3vw, 48px);
-  align-items: start;
-}
-
-.check__spielfeld {
-  display: grid;
-  gap: 36px;
-  min-width: 0;
-}
-
-/* Breit: Spielfeld und Ergebnis teilen sich das Fenster wie 7 zu 5 Satzspalten, und der
-   Kartenstapel wächst mit. So klafft zwischen Karte und Ergebnis keine leere Fläche. */
-@media (min-width: 1440px) {
-  .check__buehne {
-    grid-template-columns: minmax(0, 7fr) minmax(300px, 5fr);
-  }
-
-  .stapel-bereich {
-    --stapel-breite: 40rem;
-  }
-}
-
-@media (max-width: 960px) {
-  .check__buehne {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.check__teil {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.check__titel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  padding: 0;
-  font-size: var(--t-h3);
-  font-stretch: var(--halbbreit);
-  font-weight: 560;
-  line-height: 1.2;
-}
-
-.check__nr {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding-bottom: 2px;
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-  font-family: var(--pixel);
-  font-size: 20px;
-  font-stretch: normal;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.check__hilfe {
-  max-width: 62ch;
-  color: var(--tinte-matt);
-  font-size: var(--t-klein);
-  line-height: 1.45;
-}
-
-.check__link {
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: var(--tinte);
-  font: inherit;
-  font-size: var(--t-klein);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-  cursor: pointer;
-}
-
-.check__link:hover {
-  text-decoration-thickness: 2px;
-}
-
-.check__link:disabled {
-  color: var(--tinte-matt);
-  opacity: 0.55;
-  text-decoration: none;
-  cursor: not-allowed;
-}
-
-.check__aktionen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-/* 1. Kartenstapel */
-
-.stapel-bereich .check__hilfe {
-  margin-bottom: 18px;
-}
-
-/* Alle Karten liegen im selben Feld, das höchste bestimmt die Höhe. So springen die Knöpfe
-   darunter nicht, wenn die nächste Karte kürzer ist. */
-.stapel {
-  position: relative;
-  display: grid;
-  max-width: var(--stapel-breite, 560px);
-  padding: 0 14px 16px 0;
-}
-
-.stapel:focus-visible {
-  outline: 2px solid var(--tinte);
-  outline-offset: 6px;
-}
-
-.stapel > * {
-  grid-area: 1 / 1;
-}
-
-/* Mit Script zeigt der Stapel nur die oberste und die nächste Karte */
-.stapel.ist-bereit > .karte:not(.ist-oben, .ist-unten) {
-  visibility: hidden;
-}
-
-.stapel__unter {
-  z-index: 1;
-  border: 2px solid var(--rahmen);
-  background: var(--papier);
-  transform: translate(14px, 16px);
-}
-
-.karte {
-  position: relative;
-  z-index: 3;
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  min-height: 210px;
-  padding: 0 clamp(16px, 3vw, 24px) 24px;
-  border: 2px solid var(--rahmen);
-  background-color: var(--bogen);
-  /* Karteikarte: feine Linien */
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 27px,
-    var(--hauch) 27px 28px
-  );
-  background-position: 0 58px;
-  box-shadow: 4px 4px 0 var(--versatz);
-  cursor: grab;
-  /* Waagerecht wischt das Script, senkrecht scrollen und zoomen bleiben frei */
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-  -webkit-user-select: none;
-  /* transform setzt das Script Bild für Bild, hier nur das Anheben */
-  transition:
-    scale 0.16s ease,
-    box-shadow 0.16s ease,
-    border-color 0.12s ease;
-}
-
-/* Die nächste Karte: lesbar, aber noch nicht dran */
-.karte.ist-unten {
-  z-index: 2;
-  cursor: default;
-}
-
-/* Angehoben: etwas größer, der Pixelschatten wird länger */
-.karte.wird-gezogen {
-  cursor: grabbing;
-  scale: 1.03;
-  box-shadow:
-    8px 9px 0 var(--versatz),
-    0 18px 32px -14px rgb(var(--sch) / 0.4);
-}
-
-.karte.ist-eingerastet[data-richtung="hand"] {
-  border-color: var(--stempel);
-}
-
-.karte__kopf {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin: 0 calc(-1 * clamp(16px, 3vw, 24px)) 8px;
-  padding: 8px clamp(16px, 3vw, 24px) 6px;
-  border-bottom: 3px solid var(--kopie-rosa);
-  font-family: var(--pixel);
-  font-size: 18px;
-  line-height: 1.1;
-  letter-spacing: 0.02em;
-}
-
-.karte__bisher {
-  padding: 1px 8px 2px;
-  border: 1.5px solid var(--rahmen);
-  font-size: 16px;
-}
-
-.karte__titel {
-  max-width: 24ch;
-  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem);
-  font-stretch: var(--breit);
-  font-weight: 560;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.karte__satz {
-  max-width: 40ch;
-  color: var(--tinte-matt);
-  text-wrap: pretty;
-}
-
-/* Vorgeschmack beim Ziehen: links Knitterfalten, rechts Bildschirmraster */
-.karte__knitter,
-.karte__raster {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.karte__knitter {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='%23000'%3E%3Cpath fill-opacity='.06' d='M0 22 34 30 30 62 0 70Z'/%3E%3Cpath fill-opacity='.09' d='M30 62 70 54 82 100 12 100Z'/%3E%3Cpath fill-opacity='.04' d='M58 12 100 26 100 70 70 54Z'/%3E%3C/g%3E%3Cpath fill='none' stroke='%23000' stroke-opacity='.22' stroke-width='1.2' vector-effect='non-scaling-stroke' d='M0 22 34 30 58 12 100 26M12 100 30 62 34 30M30 62 70 54 100 70M58 12 70 54 82 100M0 70 30 62M34 30 70 54'/%3E%3C/svg%3E")
-      center / 100% 100% no-repeat,
-    linear-gradient(118deg, var(--knitter-glanz), rgb(var(--sch) / 0.08) 46%, var(--knitter-glanz) 58%, rgb(var(--sch) / 0.1));
-}
-
-/* Lichtkanten der Falten auf eigener Ebene: nachts gedämpft, sonst leuchten sie grell */
-.karte__knitter::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.2' vector-effect='non-scaling-stroke' d='M0 23.5 34 31.5 58 13.5 100 27.5M13.5 100 31.5 62 35.5 30M30 63.5 70 55.5 100 71.5M59.5 12 71.5 54 83.5 100'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-  opacity: var(--knitter-kante);
-}
-
-.karte__raster {
-  background:
-    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--rahmen) 22%, transparent) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(to right, color-mix(in srgb, var(--rahmen) 12%, transparent) 0 1px, transparent 1px 4px),
-    color-mix(in srgb, var(--rahmen) 6%, transparent);
-}
-
-/* Beim Wischen erscheint, wohin die Karte geht: Text, Pfeil und Farbe */
-.karte__marke {
-  position: absolute;
-  top: 54px;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px 6px;
-  border: 3px solid currentColor;
-  background: var(--bogen);
-  font-family: var(--pixel);
-  font-size: 26px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.karte__marke .pfeil {
-  width: 16px;
-  height: 16px;
-}
-
-.karte__marke--hand {
-  right: 16px;
-  color: var(--stempel);
-  rotate: 8deg;
-}
-
-.karte__marke--digital {
-  left: 16px;
-  color: var(--rahmen);
-  rotate: -8deg;
-}
-
-/* Über der Schwelle: Der Stempel sitzt, mit kleinem Ruck */
-.karte.ist-eingerastet .karte__marke {
-  animation: marke-rast 0.24s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-@keyframes marke-rast {
-  from {
-    transform: scale(1.3);
-  }
-}
-
-/* Geworfene Kopien: liegen über dem Stapel, fangen keine Zeiger */
-.stapel__geist {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.karte--geist {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  overflow: hidden;
-  box-shadow:
-    8px 9px 0 var(--versatz),
-    0 18px 32px -14px rgb(var(--sch) / 0.4);
-  will-change: transform, opacity;
-}
-
-/* Digital: Schrift wird zu Pixeln, die Karte zum Bildschirm */
-.karte--geist.wird-digital .karte__titel,
-.karte--geist.wird-digital .karte__satz {
-  color: var(--rahmen);
-  font-family: var(--pixel);
-  font-stretch: normal;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  word-break: break-all;
-}
-
-.papierkugel {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.papierkugel svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-/* Knüllpapier ist eine Spur grauer als die Karte, so hebt sich die Kugel in beiden Modi ab */
-.papierkugel__form {
-  fill: var(--bogen);
-  fill: color-mix(in srgb, var(--bogen) 80%, var(--tinte));
-  stroke: var(--rahmen);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-
-.papierkugel__dunkel {
-  fill: rgb(var(--sch) / 0.16);
-}
-
-.papierkugel__hell {
-  fill: var(--knuell-licht);
-}
-
-.papierkugel__falte {
-  fill: none;
-  stroke: rgb(var(--sch) / 0.4);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-.datenzeile {
-  position: absolute;
-  top: 50%;
-  right: 4%;
-  left: 4%;
-  height: 26px;
-  margin-top: -13px;
-  padding: 0 10px 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-  font-family: var(--pixel);
-  font-size: 17px;
-  line-height: 24px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  opacity: 0;
-  transform-origin: right center;
-  will-change: transform, opacity;
-}
-
-/* Über dem Stapel, damit die Log-Zeilen nicht hinter dem Rand verschwinden (Geister fliegen darüber) */
-.stapel__knoepfe {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  max-width: var(--stapel-breite, 560px);
-  margin-top: 18px;
-}
-
-/* Beim Ziehen hebt sich der Zielknopf, über der Schwelle ist er gedrückt */
-.stapel__knopf {
-  position: relative;
-  flex: 1 1 200px;
-  gap: 10px;
-  transition:
-    transform 0.06s ease,
-    box-shadow 0.06s ease,
-    background-color 0.12s ease,
-    border-color 0.12s ease,
-    color 0.12s ease;
-}
-
-.stapel__knopf .pfeil {
-  transition: translate 0.12s ease;
-}
-
-.stapel__knopf.ist-ziel[data-sortieren="hand"] {
-  border-color: var(--stempel);
-  background: color-mix(in srgb, var(--stempel) 10%, var(--bogen));
-  color: var(--stempel);
-}
-
-.stapel__knopf.ist-ziel[data-sortieren="digital"] {
-  background: color-mix(in srgb, var(--rahmen) 12%, var(--bogen));
-}
-
-.stapel__knopf.ist-ziel[data-sortieren="hand"] .pfeil {
-  translate: -4px 0;
-}
-
-.stapel__knopf.ist-ziel[data-sortieren="digital"] .pfeil {
-  translate: 4px 0;
-}
-
-.stapel__knopf.ist-eingerastet {
-  box-shadow: 0 0 0 var(--versatz);
-  transform: translate(3px, 3px);
-}
-
-.stapel__knopf.ist-eingerastet[data-sortieren="hand"] {
-  border-color: var(--stempel-flaeche);
-  background: var(--stempel-flaeche);
-  color: var(--auf-rahmen);
-}
-
-.stapel__knopf.ist-eingerastet[data-sortieren="digital"] {
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-}
-
-/* Zähler am Knopf: links die Ablage, rechts die Datenbank */
-.stapel__zahl {
-  position: absolute;
-  top: -12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px 3px;
-  border: 2px solid var(--rahmen);
-  background: var(--bogen);
-  color: var(--tinte);
-  font-size: 16px;
-  line-height: 1;
-  pointer-events: none;
-}
-
-[data-sortieren="hand"] .stapel__zahl {
-  left: -6px;
-  color: var(--stempel);
-}
-
-[data-sortieren="digital"] .stapel__zahl {
-  right: -6px;
-}
-
-.stapel__zahl svg {
-  width: 10px;
-  height: 10px;
-  fill: currentColor;
-  shape-rendering: crispEdges;
-}
-
-/* Nur die Ziffer ploppt beim Landen */
-.stapel__zahl [data-stapel-zahl] {
-  display: inline-block;
-}
-
-/* Log-Zeile an der Plakette: steigt darüber auf, bei untereinander stehenden Knöpfen
-   gleitet sie daneben zur Seite */
-.stapel__log {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  font-size: 16px;
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.stapel__log--seitlich {
-  top: 50%;
-  bottom: auto;
-  margin-top: -9px;
-  padding: 1px 4px 2px;
-  background: var(--bogen);
-}
-
-[data-sortieren="hand"] .stapel__log {
-  left: 0;
-  color: var(--stempel);
-}
-
-[data-sortieren="digital"] .stapel__log {
-  right: 0;
-  color: var(--rahmen);
-}
-
-[data-sortieren="hand"] .stapel__log--seitlich {
-  left: calc(100% + 6px);
-}
-
-[data-sortieren="digital"] .stapel__log--seitlich {
-  right: calc(100% + 6px);
-}
-
-/* Breit liegt die linke Marginalie über dem Satz. Solange eine Karte gezogen wird, federt
-   oder fliegt, kommt der Satz nach vorn (gleiche Ebene, liegt im Dokument später). */
-@media (min-width: 1600px) {
-  .bogen > .satz:has(.karte.wird-gezogen, .karte.ist-federnd, .stapel__geist) {
-    z-index: 5;
-  }
-}
-
-.pfeil {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-  shape-rendering: crispEdges;
-}
-
-.pfeil--rechts {
-  transform: scaleX(-1);
-}
-
-.stapel__leiste {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: var(--stapel-breite, 560px);
-  margin-top: 18px;
-}
-
-.stapel__fortschritt {
-  flex: none;
-  min-width: 4.5em;
-  font-family: var(--pixel);
-  font-size: 20px;
-  line-height: 1;
-}
-
-/* Ein Segment je Karte: von Hand rot gefüllt, digital nur umrandet (nicht nur über die Farbe) */
-.stapel__balken {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
-  gap: 2px;
-  height: 14px;
-  padding: 2px;
-  border: 2px solid var(--rahmen);
-}
-
-.stapel__balken span {
-  background: var(--hauch);
-}
-
-.stapel__balken span[data-stand="hand"] {
-  background: var(--stempel-flaeche);
-}
-
-.stapel__balken span[data-stand="digital"] {
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--rahmen);
-}
-
-.stapel__balken span.ist-jetzt {
-  box-shadow: inset 0 0 0 1.5px var(--tinte);
-}
-
-.stapel__extras {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 20px;
-  max-width: var(--stapel-breite, 560px);
-  margin-top: 6px;
-}
-
-.stapel__fertig {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  max-width: var(--stapel-breite, 560px);
-  padding: 14px 16px;
-  border: 2px dashed var(--linie-stark);
-  background: var(--papier);
-}
-
-.stapel__fertig:focus-visible {
-  outline: 2px solid var(--tinte);
-  outline-offset: 3px;
-}
-
-/* 2. Werkbank */
-
-.team {
-  min-width: 0;
-  margin: 14px 0 6px;
-  padding: 0;
-  border: 0;
-}
-
-.team legend {
-  margin-bottom: 10px;
-  padding: 0;
-  font-weight: 600;
-}
-
-.team__knoepfe {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.team__wahl,
-.chip {
-  position: relative;
-  display: inline-flex;
-}
-
-.team__wahl input,
-.chip input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.team__wahl span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 42px;
-  padding: 6px 16px;
-  border: 2px solid var(--rahmen);
-  background: var(--bogen);
-  box-shadow: 3px 3px 0 var(--versatz);
-  font-family: var(--pixel);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.team__wahl input:checked + span {
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-  box-shadow: none;
-  transform: translate(3px, 3px);
-}
-
-.team__wahl input:focus-visible + span,
-.chip input:focus-visible + span {
-  outline: 2px solid var(--tinte);
-  outline-offset: 3px;
-}
-
-.regler-liste {
-  display: grid;
-  margin: 12px 0 0;
+.menue ul {
+  margin: 0 0 24px;
   padding: 0;
   list-style: none;
 }
 
-.regler {
-  padding: 14px 0 10px;
+.menue li + li {
   border-top: 1px solid var(--linie);
 }
 
-.regler:last-child {
-  border-bottom: 1px solid var(--linie);
-}
-
-.regler__kopf {
+.menue__link {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 14px;
+  align-items: center;
+  min-height: 52px;
+  color: var(--text);
+  font-size: 1.125rem;
+  text-decoration: none;
 }
 
-.regler__name {
-  font-weight: 560;
-  line-height: 1.35;
+.menue__link:hover {
+  color: var(--akzent);
+  text-decoration: none;
 }
 
-.regler__wert {
-  color: var(--tinte-matt);
-  font-size: var(--t-klein);
-  white-space: nowrap;
-}
-
-.regler__zahl {
-  color: var(--tinte);
-  font-family: var(--pixel);
-  font-size: 30px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.regler__eingabe {
-  --anteil: 0%;
-  display: block;
+.menue .kopf__kontakt {
   width: 100%;
-  height: 30px;
-  margin: 4px 0 0;
-  background: transparent;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
 }
 
-.regler__eingabe:focus-visible {
-  outline: 2px solid var(--tinte);
-  outline-offset: 3px;
-}
-
-.regler__eingabe::-webkit-slider-runnable-track {
-  height: 12px;
-  border: 2px solid var(--rahmen);
-  background: linear-gradient(to right, var(--rahmen) var(--anteil), var(--feld) var(--anteil));
-}
-
-.regler__eingabe::-moz-range-track {
-  box-sizing: border-box;
-  height: 12px;
-  border: 2px solid var(--rahmen);
-  background: linear-gradient(to right, var(--rahmen) var(--anteil), var(--feld) var(--anteil));
-}
-
-.regler__eingabe::-webkit-slider-thumb {
-  width: 22px;
-  height: 22px;
-  margin-top: -7px;
-  border: 2px solid var(--rahmen);
-  border-radius: 0;
-  background: var(--bogen);
-  box-shadow: 2px 2px 0 var(--versatz);
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.regler__eingabe::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--rahmen);
-  border-radius: 0;
-  background: var(--bogen);
-  box-shadow: 2px 2px 0 var(--versatz);
-}
-
-.regler__eingabe:active::-webkit-slider-thumb {
-  background: var(--kopie-gelb);
-}
-
-.regler__eingabe:active::-moz-range-thumb {
-  background: var(--kopie-gelb);
-}
-
-.regler__fuss {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 14px;
-}
-
-.regler__rechnung {
-  min-width: 0;
-  color: var(--tinte-matt);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-
-.regler__weg {
-  margin-left: auto;
-  color: var(--tinte-matt);
-  font-size: 0.8125rem;
-}
-
-.regler--feld {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 14px;
-}
-
-.regler--feld .regler__rechnung {
-  grid-column: 1 / -1;
-}
-
-/* Schmale Handys: Beschriftung über dem Feld, sonst läuft „Durchschnittlicher“ darunter */
-@media (max-width: 420px) {
-  .regler--feld {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
+@media (min-width: 960px) {
+  .kopf__menueknopf {
+    display: none;
   }
-}
 
-.zahlfeld {
-  width: 4.5rem;
-  min-height: 42px;
-  padding: 4px 10px;
-  border: 2px solid var(--rahmen);
-  border-radius: 0;
-  background: var(--feld);
-  box-shadow: var(--feld-schatten);
-  color: var(--tinte);
-  font-family: var(--pixel);
-  font-size: 22px;
-  line-height: 1;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.zahlfeld--breit {
-  width: 7.5rem;
-}
-
-.zahlfeld:focus-visible {
-  outline: 2px solid var(--tinte);
-  outline-offset: 2px;
-}
-
-.feld-euro {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--pixel);
-  font-size: 22px;
-}
-
-/* 3. Was durchrutscht */
-
-.rutscht {
-  padding: 16px 18px 18px;
-  border: 2px solid var(--rahmen);
-  background: var(--papier);
-}
-
-.rutscht .regler {
-  border-color: var(--linie-stark);
-}
-
-.rutscht__uebernehmen {
-  margin-top: 10px;
-}
-
-.rutscht__ergebnis:focus-visible {
-  outline: 2px solid var(--tinte);
-  outline-offset: 3px;
-}
-
-.rutscht__ergebnis {
-  margin-top: 14px;
-  font-size: var(--t-h3);
-  font-stretch: var(--halbbreit);
-  font-weight: 600;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-/* 4. Wünsche */
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.chip span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 2px solid var(--rahmen);
-  background: var(--bogen);
-  font-size: var(--t-klein);
-  font-weight: 520;
-  line-height: 1.25;
-}
-
-/* Kästchen vorne: leer oder gefüllt, nicht nur Farbe */
-.chip span::before {
-  content: "";
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border: 2px solid currentColor;
-}
-
-.chip input:checked + span {
-  background: var(--rahmen);
-  color: var(--auf-rahmen);
-}
-
-.chip input:checked + span::before {
-  background: currentColor;
-  box-shadow: inset 0 0 0 2px var(--rahmen);
-}
-
-/* 5. Richtwerte */
-
-.richtwerte summary {
-  width: fit-content;
-  font-stretch: var(--halbbreit);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.richtwerte[open] summary {
-  margin-bottom: 8px;
-}
-
-.richtwerte__raster {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px var(--spalt);
-  margin: 14px 0;
-}
-
-.richtwert {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: var(--t-klein);
-}
-
-.richtwert__satz {
-  margin-bottom: 10px;
-  font-size: var(--t-klein);
-  line-height: 2.8;
-}
-
-.richtwert__satz .zahlfeld {
-  margin: 0 6px;
-  vertical-align: middle;
-}
-
-@media (max-width: 560px) {
-  .richtwerte__raster {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Ergebnis, live */
-
-.ergebnis {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-  padding: clamp(16px, 2vw, 22px);
-  border: 2px solid var(--rahmen);
-  background: var(--papier);
-  scroll-margin-top: 8px;
-}
-
-@media (min-width: 961px) {
-  .ergebnis {
-    position: sticky;
-    top: calc(var(--kopf-hoehe) + 20px);
-    /* Auf niedrigen Laptops bleiben die Knöpfe so erreichbar */
-    max-height: calc(100vh - var(--kopf-hoehe) - 40px);
-    overflow-y: auto;
-  }
-}
-
-.ergebnis__titel {
-  font-family: var(--pixel);
-  font-size: 20px;
-  font-stretch: normal;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.ergebnis__zahl {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.3em;
-  font-family: var(--pixel);
-  font-size: 26px;
-  line-height: 0.9;
-}
-
-.ergebnis__euro {
-  color: var(--stempel);
-  font-size: clamp(54px, 3vw + 34px, 78px);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ergebnis.ist-leer .ergebnis__rund {
-  display: none;
-}
-
-.ergebnis.ist-leer .ergebnis__euro {
-  color: var(--tinte-matt);
-}
-
-.ergebnis__unter {
-  margin-top: -8px;
-  font-weight: 560;
-  line-height: 1.4;
-}
-
-.pixeljahr {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-
-.pixeljahr__rahmen {
-  position: relative;
-  padding: 6px;
-  border: 2px solid var(--rahmen);
-  background: var(--feld);
-}
-
-/* 44 Spalten = Wochen, 5 Zeilen = Arbeitstage, gefüllt Woche für Woche */
-.pixeljahr__raster {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-columns: repeat(44, minmax(0, 1fr));
-  grid-template-rows: repeat(5, auto);
-  gap: 1px;
-}
-
-.pixeljahr__tag {
-  aspect-ratio: 1;
-  background: var(--feld);
-  box-shadow: inset 0 0 0 1px var(--linie-stark);
-}
-
-.pixeljahr__tag.ist-weg {
-  background: var(--stempel-flaeche);
-  box-shadow: none;
-}
-
-.pixeljahr__tag.brennt {
-  animation: brennen 0.5s steps(5, end) both;
-}
-
-@keyframes brennen {
-  0% {
-    background: var(--kopie-gelb);
-    transform: scale(1.7);
-  }
-  40% {
-    background: var(--glut);
-    transform: scale(1.3);
-  }
-  70% {
-    background: var(--glut-rot);
-  }
-  100% {
-    background: var(--stempel-flaeche);
-    transform: none;
-  }
-}
-
-.pixeljahr__mal {
-  position: absolute;
-  top: -14px;
-  right: -10px;
-  padding: 3px 8px 5px;
-  border: 2px solid var(--rahmen);
-  background: var(--stempel-flaeche);
-  box-shadow: 2px 2px 0 var(--versatz);
-  color: var(--auf-rahmen);
-  font-family: var(--pixel);
-  font-size: 22px;
-  line-height: 1;
-  transform: rotate(5deg);
-}
-
-.pixeljahr__achse,
-.pixeljahr__legende {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 14px;
-  color: var(--tinte-matt);
-  font-family: var(--pixel);
-  font-size: 16px;
-  line-height: 1.1;
-}
-
-.pixeljahr figcaption {
-  font-size: var(--t-klein);
-  line-height: 1.45;
-}
-
-.pixeljahr__legende > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pixeljahr__muster {
-  width: 10px;
-  height: 10px;
-  background: var(--feld);
-  box-shadow: inset 0 0 0 1px var(--linie-stark);
-}
-
-.pixeljahr__muster--weg {
-  background: var(--stempel-flaeche);
-  box-shadow: none;
-}
-
-.ergebnis__vergleich {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ergebnis__vergleich li {
-  position: relative;
-  padding-left: 1.3em;
-  font-size: var(--t-klein);
-  line-height: 1.45;
-}
-
-.ergebnis__vergleich li::before {
-  content: "";
-  position: absolute;
-  top: 0.5em;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  background: var(--stempel-flaeche);
-}
-
-.ergebnis__umsatz {
-  padding-top: 12px;
-  border-top: 1px dashed var(--linie-stark);
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-/* Ehrliches Urteil: blau, solange kein Anruf nötig ist, ab Stufe 2 rot gerahmt */
-.urteil {
-  display: grid;
-  gap: 6px;
-  padding: 12px 14px;
-  border: 2px solid var(--rahmen);
-  background: var(--bogen);
-}
-
-.urteil[data-stufe="2"],
-.urteil[data-stufe="3"] {
-  border-color: var(--stempel);
-}
-
-.urteil__kicker {
-  color: var(--tinte-matt);
-  font-family: var(--pixel);
-  font-size: 18px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.urteil[data-stufe="2"] .urteil__kicker,
-.urteil[data-stufe="3"] .urteil__kicker {
-  color: var(--stempel);
-}
-
-.urteil__titel {
-  font-size: var(--t-text);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.urteil[data-stufe="3"] .urteil__titel {
-  color: var(--stempel);
-}
-
-.urteil__text {
-  font-size: var(--t-klein);
-  line-height: 1.45;
-}
-
-.urteil__telefon {
-  justify-self: start;
-  color: var(--stempel);
-  font-weight: 650;
-  text-underline-offset: 0.2em;
-}
-
-.ergebnis__knoepfe {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.ergebnis__knoepfe .retro-knopf {
-  flex: 1 1 auto;
-}
-
-/* Mobil: kompakte Leiste mit dem Betrag, solange der Check im Bild ist.
-   Solange sie steht, halten fokussierte Felder Abstand nach unten. */
-html.check-leiste-an {
-  scroll-padding-bottom: 96px;
-}
-
-/* Mobil: Leiste selbst */
-.check__leiste {
-  display: none;
-}
-
-@media (max-width: 960px) {
-  .check__leiste {
-    position: fixed;
-    right: 12px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-    left: 12px;
-    z-index: 15;
+  /* Ab hier steht das Menü offen im Kopf: Werte des Popovers zurücknehmen */
+  .menue {
+    position: static;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 12px 9px;
-    border: 2px solid var(--rahmen);
-    background: var(--bogen);
-    box-shadow: 4px 4px 0 var(--versatz);
-    font-family: var(--pixel);
-    font-size: 20px;
-    line-height: 1;
+    gap: 36px;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
   }
 
-  .check__leiste-euro {
-    color: var(--stempel);
-    font-size: 26px;
+  .menue ul {
+    display: flex;
+    gap: 28px;
+    margin: 0;
   }
 
-  .check__leiste a {
-    flex: none;
-  }
-}
-
-/* Handy quer: Leiste und Karte werden flacher, so passen Karte und Sortierknöpfe gemeinsam
-   zwischen Kopf und Leiste */
-@media (max-width: 960px) and (max-height: 500px) {
-  .check__leiste {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
-    padding: 4px 10px 5px;
-    font-size: 18px;
+  .menue li + li {
+    border-top: 0;
   }
 
-  .check__leiste-euro {
-    font-size: 22px;
+  .menue__link {
+    min-height: 44px;
+    color: var(--gedaempft);
+    font-size: 1rem;
+    transition: color var(--dauer) ease;
   }
 
-  .karte {
-    min-height: 176px;
+  .menue__link:hover {
+    color: var(--text);
+  }
+
+  .menue .kopf__kontakt {
+    width: auto;
   }
 }
 
-/* 6. Beleg: das Beweisstück */
+/* Bilder ------------------------------------------------------------------- */
 
-.belegbereich {
-  display: grid;
-  grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
-  gap: clamp(28px, 4vw, 56px);
-  align-items: start;
-  margin-top: clamp(36px, 4vw, 56px);
-  padding-top: clamp(28px, 3vw, 40px);
-  border-top: 2px dashed var(--linie-stark);
-  scroll-margin-top: 8px;
-}
-
-@media (max-width: 960px) {
-  .belegbereich {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.zettel {
+.bild {
   position: relative;
-  container-type: inline-size;
-  min-width: 0;
-  padding: 0 4% 5% 0;
-}
-
-.zettel__kopie,
-.zettel__bogen {
-  border-radius: 1px;
-}
-
-.zettel__kopie {
-  position: absolute;
-  inset: 0 4% 5% 0;
-}
-
-.zettel__kopie--gelb {
-  background: var(--kopie-gelb);
-  transform: translate(1.8%, 1.6%) rotate(0.6deg);
-}
-
-.zettel__kopie--rosa {
-  background: var(--kopie-rosa);
-  transform: translate(3.6%, 3.2%) rotate(1.2deg);
-}
-
-.zettel__bogen {
-  position: relative;
-  padding: 6.5cqi 6.5cqi 6cqi;
-  background: var(--insel-licht), var(--bogen);
-  box-shadow: var(--e-zettel);
-  font-size: max(11px, 2.35cqi);
-  line-height: 1.35;
-}
-
-.zettel__absender {
-  display: inline-block;
-  padding-bottom: 0.2em;
-  border-bottom: 1px solid var(--linie);
-  color: var(--tinte-matt);
-  font-size: max(10px, 2cqi);
-}
-
-.zettel__titel {
-  margin-top: 4cqi;
-  font-size: max(20px, 5.2cqi);
-  font-stretch: var(--breit);
-  font-weight: 560;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-}
-
-/* Ziel der Fokusverschiebung nach „Beleg ausstellen“, kein Bedienelement */
-.zettel__titel:focus {
-  outline: none;
-}
-
-.zettel__meta {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1.1fr;
-  gap: 0 4cqi;
-  margin: 4.5cqi 0 0;
-}
-
-.zettel__meta > div {
-  display: grid;
-  gap: 0.3em;
-  min-width: 0;
-}
-
-.zettel__meta dt,
-.zettel__tabelle th,
-.zettel__summen dt,
-.zettel__hinweis {
-  color: var(--tinte-matt);
-  font-size: max(10px, 1.95cqi);
-  font-weight: 400;
-}
-
-.zettel__meta dd {
-  min-height: 1.5em;
+  overflow: hidden;
   margin: 0;
-  border-bottom: 1px solid var(--linie);
-  font-stretch: var(--schmal);
-  font-weight: 520;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  border-radius: var(--radius);
+  background: var(--flaeche);
 }
 
-.zettel__tabelle {
+.bild img {
   width: 100%;
-  margin-top: 4.5cqi;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  height: 100%;
+  object-fit: cover;
 }
 
-.zettel__tabelle th {
-  padding: 0 0 0.6em;
-  border-bottom: 1px solid var(--linie-stark);
-  text-align: left;
-}
-
-.zettel__tabelle td {
-  padding: 0.55em 0 0.45em;
-  border-bottom: 1px solid var(--linie);
-  font-stretch: var(--schmal);
-  font-weight: 520;
-  vertical-align: baseline;
-}
-
-.zettel__tabelle td + td,
-.zettel__tabelle th + th {
-  padding-left: 2cqi;
-}
-
-.zettel__tabelle .rechts {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.zettel__pos {
-  width: 7%;
-}
-
-.zettel__abschluss {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 3cqi;
-  align-items: center;
-  margin-top: 3cqi;
-}
-
-.zettel__stempelfeld {
-  position: relative;
-  min-width: 0;
-}
-
-/* Nach den Grundregeln, sonst überschreiben die das schmale Raster */
-@container (max-width: 380px) {
-  .zettel__pos {
-    display: none;
-  }
-
-  /* Schmal: Summen zuerst, der Stempel darunter in lesbarer Größe */
-  .zettel__abschluss {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .zettel__stempelfeld {
-    order: 2;
-    justify-self: center;
-    width: 70%;
-    margin-top: 2cqi;
-  }
-
-  .zettel__tabelle td:nth-child(2),
-  .zettel__tabelle th:nth-child(2) {
-    padding-left: 0;
-  }
-}
-
-.zettel__stempel {
-  display: block;
-  width: 100%;
-  max-width: 210px;
-  height: auto;
-  color: var(--stempel);
-  mix-blend-mode: multiply;
-  transform: rotate(-8deg);
-  overflow: visible;
-}
-
-.zettel.stempel-blau .zettel__stempel {
-  color: var(--tinte);
-}
-
-.zettel__stempel text {
-  font-family: var(--schrift);
-  font-stretch: var(--breit);
-}
-
-.zettel__summen {
-  display: grid;
-  gap: 0.1em;
-  margin: 0;
-}
-
-.zettel__summen > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 1em;
-  padding: 0.35em 0;
-}
-
-.zettel__summen dd {
-  margin: 0 0 0 auto;
-  font-stretch: var(--schmal);
-  font-weight: 520;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.zettel__summen .gesamt {
-  margin-top: 0.3em;
-  border-bottom: 3px double var(--tinte);
-}
-
-.zettel__summen .gesamt dt {
-  color: var(--tinte);
-  font-size: max(12px, 2.3cqi);
-  font-weight: 650;
-}
-
-.zettel__summen .gesamt dd {
-  color: var(--tinte);
-  font-size: max(15px, 3.2cqi);
-  font-weight: 700;
-}
-
-.zettel__hinweis {
-  margin-top: 4cqi;
-}
-
-.zettel__kontakt {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2em 1.2em;
-  margin-top: 1.5cqi;
-  padding-top: 1.5cqi;
-  border-top: 1px solid var(--linie);
-  font-size: max(10px, 1.95cqi);
-}
-
-.zettel__kontakt a {
-  font-weight: 560;
-}
-
-/* Druck: der Bogen kommt Zeile für Zeile aus dem Drucker, dann der Stempel */
-.zettel.wird-gedruckt .zettel__bogen {
-  animation: drucken 1s steps(10, end) both;
-}
-
-.zettel.wird-gedruckt .zettel__kopie {
-  animation: kopie-ab 0.3s 0.95s ease-out both;
-}
-
-.zettel.wird-gedruckt .zettel__stempel {
-  animation: stempeln 0.3s 1.2s cubic-bezier(0.2, 0.7, 0.3, 1.3) both;
-}
-
-@keyframes drucken {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(-18px);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    transform: none;
-  }
-}
-
-@keyframes kopie-ab {
-  from {
-    opacity: 0;
-    transform: none;
-  }
-}
-
-@keyframes stempeln {
-  from {
-    opacity: 0;
-    transform: rotate(-8deg) scale(1.8);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-8deg) scale(1);
-  }
-}
-
-.hebel {
-  min-width: 0;
-}
-
-.hebel__liste {
-  display: grid;
-  gap: 16px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: hebel;
-}
-
-.hebel__liste li {
-  position: relative;
-  display: grid;
-  gap: 2px;
-  padding-left: 40px;
-  counter-increment: hebel;
-}
-
-.hebel__liste li::before {
-  content: counter(hebel);
+/* Kennzeichnung KI-erzeugter Bilder (KI-Verordnung Art. 50): sichtbar am Bild, nicht nur im Alt-Text */
+.ki-hinweis {
   position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding-bottom: 2px;
-  border: 2px solid var(--rahmen);
-  font-family: var(--pixel);
-  font-size: 20px;
-  line-height: 1;
-}
-
-.hebel__liste strong {
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--weiss);
+  color: var(--text);
+  font-size: 0.8125rem;
   font-weight: 600;
-}
-
-.hebel__liste span {
-  color: var(--tinte-matt);
-}
-
-.hebel [data-pdf-status] {
-  margin-top: 10px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .karte,
-  .stapel__knopf,
-  .stapel__knopf .pfeil {
-    transition: none;
-  }
-
-  .karte.wird-gezogen {
-    scale: none;
-  }
-
-  .karte.ist-eingerastet .karte__marke,
-  .pixeljahr__tag.brennt,
-  .zettel.wird-gedruckt .zettel__bogen,
-  .zettel.wird-gedruckt .zettel__kopie,
-  .zettel.wird-gedruckt .zettel__stempel {
-    animation: none;
-  }
-}
-
-/* Anfrageformular --------------------------------------------------------- */
-
-.anfrage__felder {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 20px;
-}
-
-.feld {
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  min-width: 0;
-}
-
-.feld--breit {
-  grid-column: 1 / -1;
-}
-
-.feld label {
-  font-size: var(--t-klein);
-  font-weight: 600;
-}
-
-.optional {
-  color: var(--tinte-matt);
-  font-weight: 400;
-}
-
-.feld input,
-.feld textarea,
-.anfrage__text {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 2px solid var(--rahmen);
-  border-radius: 0;
-  background: var(--feld);
-  box-shadow: var(--feld-schatten);
-  color: var(--tinte);
-  font: inherit;
-  font-size: 1rem;
-}
-
-.feld textarea,
-.anfrage__text {
-  min-height: 150px;
-  resize: vertical;
   line-height: 1.5;
 }
 
-.feld input:focus-visible,
-.feld textarea:focus-visible {
-  outline: 2px solid var(--tinte);
-  outline-offset: 2px;
+.bildunterschrift {
+  margin-top: 12px;
+  color: var(--gedaempft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
-.feld [aria-invalid="true"] {
-  border-color: var(--stempel);
-  box-shadow: inset 0 0 0 1px var(--stempel);
+/* Hero --------------------------------------------------------------------- */
+
+.hero {
+  padding-block: clamp(40px, 1rem + 5vw, 104px) var(--abschnitt);
 }
 
-.feld__hilfe {
-  color: var(--tinte-matt);
-  font-size: var(--t-klein);
+.hero__text {
+  align-self: center;
 }
 
-.honig {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+.hero__text h1 {
+  max-width: 13em;
 }
 
-.anfrage__hinweis {
-  margin-top: 18px;
-  color: var(--tinte-matt);
-  font-size: var(--t-klein);
+.hero__satz {
+  max-width: 31em;
+  margin-top: 24px;
+  color: var(--gedaempft);
+  font-size: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
 }
 
-.anfrage__knoepfe {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 20px;
+.hero__aktion {
+  margin-top: 36px;
 }
 
-.anfrage__text {
-  margin-top: 18px;
-  font-size: var(--t-klein);
+.hero__notiz {
+  margin-top: 16px;
+  color: var(--gedaempft);
+  font-size: 0.9375rem;
 }
 
-.anfrage__danke {
-  display: grid;
-  gap: 8px;
+.hero__bild .bild {
+  aspect-ratio: 4 / 5;
 }
 
-.anfrage__danke-titel {
-  font-size: var(--t-h3);
-  font-stretch: var(--breit);
-  font-weight: 560;
-}
+@media (min-width: 960px) {
+  .hero__text {
+    grid-column: 1 / span 7;
+    padding-right: 24px;
+  }
 
-@media (max-width: 600px) {
-  .anfrage__felder {
-    grid-template-columns: minmax(0, 1fr);
+  .hero__bild {
+    grid-column: 8 / span 5;
   }
 }
 
-/* Persönliches Bild ------------------------------------------------------- */
+@media (max-width: 959px) {
+  .hero__bild {
+    max-width: 440px;
+  }
+}
 
-.bild-fenster .fenster__inhalt {
+/* Leistungen --------------------------------------------------------------- */
+
+.liste {
+  margin: 0;
   padding: 0;
-  background: var(--bogen);
-}
-
-/* Breite und Höhe setzt das Skript als ganzes Vielfaches der Kunstpixel */
-.bild-fenster canvas {
-  display: block;
-  max-width: 100%;
-  background: var(--bogen);
-  image-rendering: pixelated;
-}
-
-.leise-knopf.leise-knopf--pixel {
-  color: var(--tinte);
-  font-family: var(--pixel);
-  font-size: 18px;
-  letter-spacing: 0.02em;
-}
-
-/* Leistungen ------------------------------------------------------------- */
-
-/* Das weiße Band läuft ohne Naht in „Über mich“ weiter */
-.leistungen-abschnitt > .bogen {
-  padding-bottom: 0;
-}
-
-.leistungen__kopf {
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: end;
-  row-gap: 1.5rem;
-}
-
-.leistungen__kopf h2 {
-  grid-column: 1 / span 7;
-  font-size: var(--t-statement);
-}
-
-.leistungen__kopf p:not(.kicker) {
-  grid-column: 8 / -1;
-  max-width: 40ch;
-  color: var(--tinte-matt);
-}
-
-.leistungen__kopf .kicker {
-  grid-column: 1 / -1;
-  margin-bottom: -0.25rem;
-}
-
-/* Hauptbuch: eine Zeile je Ergebnis, Nummer, Titel, Text */
-.leistungen {
-  display: grid;
-  grid-template-columns: subgrid;
-  margin: clamp(3rem, 2rem + 3vw, 5.5rem) 0 0;
-  counter-reset: erfolg;
-}
-
-.leistungen > div {
-  position: relative;
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: baseline;
-  padding-block: clamp(1.5rem, 1rem + 1vw, 2.5rem);
-  counter-increment: erfolg;
-}
-
-.leistungen > div::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--linie);
-  transform: scaleX(var(--strich, 1));
-  transform-origin: left;
-}
-
-.leistungen > div:last-child {
+  list-style: none;
   border-bottom: 1px solid var(--linie);
 }
 
-.leistungen > div::after {
-  content: "4." counter(erfolg);
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--tinte-matt);
-  font-family: var(--pixel);
-  font-size: 28px;
-  line-height: 1;
-}
-
-.leistungen dt {
-  grid-column: 2 / span 5;
-  font-size: clamp(1.5rem, 1rem + 1vw, 2.25rem);
-  font-stretch: var(--breit);
-  font-weight: 520;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  text-wrap: balance;
-}
-
-.leistungen dd {
-  grid-column: 8 / -1;
-  max-width: 46ch;
-  margin: 0;
-  color: var(--tinte-matt);
-}
-
-.leistungen__wandel {
-  grid-column: 1 / span 11;
-  margin-top: clamp(4rem, 3rem + 3vw, 7rem);
-  font-size: clamp(2rem, 0.8rem + 2.7vw, 4.25rem);
-  font-stretch: var(--breit);
-  font-weight: 520;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
-  text-wrap: balance;
-}
-
-.leistungen__fuss {
-  grid-column: 7 / -1;
-  max-width: 60ch;
-  margin-top: clamp(2.5rem, 2rem + 1.5vw, 3.5rem);
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--linie);
-  color: var(--tinte-matt);
-}
-
-@media (max-width: 1100px) {
-  .leistungen__kopf h2,
-  .leistungen__kopf p:not(.kicker),
-  .leistungen__fuss {
-    grid-column: 1 / -1;
-  }
-
-  .leistungen > div {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.75rem;
-  }
-
-  .leistungen dt,
-  .leistungen dd {
-    grid-column: 1;
-  }
-
-  .leistungen dt {
-    grid-row: 2;
-  }
-
-  .leistungen dd {
-    grid-row: 3;
-  }
-
-  .leistungen__wandel {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Zusage im Ablauf: Schattenebene beim Zeigen ------------------------------- */
-
-.ablauf__zusage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  box-shadow: var(--e3);
-  opacity: 0;
-  transition: opacity 0.24s ease;
-  pointer-events: none;
-}
-
-.ablauf__zusage:hover::after {
-  opacity: 1;
-}
-
-/* Ablauf ----------------------------------------------------------------- */
-
-.ablauf-band {
-  --ziffer: clamp(5rem, 2rem + 8vw, 12rem);
-}
-
-.ablauf-band > .satz h2 {
-  grid-column: 1 / span 8;
-}
-
-/* Maßlinie auf Höhe der Ziffernmitte. Ohne Lochrand (bis 1599 px) reicht sie über den
-   Satzspiegel: Sie beginnt am ersten Endstrich (eine halbe Spalte vor Schritt 1), die
-   rechte Pfeilspitze endet in derselben Flucht. Ab 1600 px läuft sie von Lochrand zu
-   Lochrand, mit Pfeilen an beiden Enden. */
-.bogen > .ablauf__linie {
-  grid-column: satz;
-  grid-row: 2;
-  align-self: start;
-  display: flex;
-  align-items: center;
-  height: 16px;
-  margin-top: calc(clamp(2.5rem, 2rem + 2vw, 4rem) + var(--ziffer) * 0.425 - 8px);
-  margin-inline: calc(var(--spalt) / -2 - 2px);
-  color: var(--tinte);
-  pointer-events: none;
-}
-
-.ablauf__strich {
-  flex: 1;
-  height: 16px;
-  overflow: visible;
-  transform-origin: left center;
-}
-
-.ablauf__strich line {
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-.ablauf__pfeil {
-  flex: none;
-  width: 10px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-/* Ohne Lochrand beginnt die Linie am ersten Endstrich, der linke Pfeil entfällt
-   (er läge hinter der freigestellten Ziffer 1) */
-.ablauf__pfeil--l {
-  margin-right: -9px;
-  visibility: hidden;
-}
-
-.ablauf__pfeil--r {
-  margin-left: -9px;
-}
-
-@media (min-width: 1600px) {
-  .bogen > .ablauf__linie {
-    grid-column: voll;
-    margin-inline: 0;
-    padding-inline: calc(var(--loch) + 16px);
-  }
-
-  .ablauf__pfeil--l {
-    visibility: visible;
-  }
-}
-
-.bogen > .ablauf {
-  position: relative;
-  z-index: 1;
-  grid-row: 2;
+.liste__eintrag {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.5rem var(--spalt);
-  margin: clamp(2.5rem, 2rem + 2vw, 4rem) 0 0;
+  gap: 12px;
+  padding-block: 32px;
+  border-top: 1px solid var(--linie);
+}
+
+.liste__eintrag h3 {
+  max-width: 18em;
+}
+
+.liste__eintrag p {
+  max-width: 34em;
+}
+
+@media (min-width: 960px) {
+  .liste__eintrag {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--spalt);
+    padding-block: 40px;
+  }
+
+  .liste__eintrag > :first-child {
+    grid-column: 1 / span 5;
+  }
+
+  .liste__eintrag > :last-child {
+    grid-column: 6 / span 7;
+  }
+}
+
+/* Weites Bild zwischen den Abschnitten */
+.weit .bild {
+  aspect-ratio: 4 / 3;
+}
+
+@media (min-width: 600px) {
+  .weit .bild {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (min-width: 960px) {
+  .weit .bild {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* Projekte ----------------------------------------------------------------- */
+
+.projekte {
+  display: grid;
+  gap: clamp(72px, 3rem + 5vw, 120px);
+}
+
+.projekt__herkunft {
+  color: var(--gedaempft);
+  font-size: 0.9375rem;
+}
+
+.projekt__herkunft strong {
+  color: var(--text);
+}
+
+.projekt h3 {
+  margin-top: 8px;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.stationen {
+  display: grid;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.stationen dt {
+  font-size: 0.9375rem;
+}
+
+.stationen dd {
+  max-width: 34em;
+  margin-top: 4px;
+}
+
+.zahlen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  margin: 32px 0 0;
+  padding: 24px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--linie);
+}
+
+.zahlen li {
+  flex: 1 1 0;
+  min-width: 8em;
+  max-width: 15em;
+}
+
+.zahlen__wert {
+  display: block;
+  font-size: clamp(2rem, 1.7rem + 1vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.zahlen__text {
+  display: block;
+  margin-top: 6px;
+  color: var(--gedaempft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.projekt__mehr {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 24px;
+  font-weight: 600;
+}
+
+/* Bildschirmfotos: echte Aufnahmen auf hellgrauer Fläche, mit feiner Linie gegen weiße Ränder */
+.aufnahme {
+  margin: 0;
+}
+
+.aufnahme__flaeche {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--flaeche);
+}
+
+.aufnahme__flaeche img {
+  width: 100%;
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+  background: var(--weiss);
+}
+
+@media (min-width: 960px) {
+  .aufnahme--fest .aufnahme__flaeche {
+    aspect-ratio: 4 / 3;
+    padding: 40px;
+  }
+
+  /* Im festen Rahmen: Aufnahme ganz zeigen, nach Breite oder Höhe begrenzt */
+  .aufnahme--fest .aufnahme__flaeche picture {
+    display: contents;
+  }
+
+  .aufnahme--fest .aufnahme__flaeche img {
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+}
+
+/* Zusammenarbeit ----------------------------------------------------------- */
+
+.schritte {
+  margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: schritt;
 }
 
-.ablauf li {
-  position: relative;
+.schritt {
   display: grid;
-  gap: 0.75rem;
-  align-content: start;
-  counter-increment: schritt;
-}
-
-.ablauf li::before {
-  content: counter(schritt);
-  justify-self: start;
-  margin: 0 0 clamp(1rem, 0.5rem + 1vw, 1.75rem) -0.1em;
-  padding-inline: 0.1em 0.14em;
-  background: var(--papier); /* stellt die Ziffer frei: Die Maßlinie läuft hinter ihr durch */
-  color: var(--tinte);
-  font-size: var(--ziffer);
-  font-stretch: var(--breit);
-  font-weight: 300;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.85;
-  -webkit-text-stroke: 1.5px var(--tinte);
-  transition: color 0.3s ease;
-}
-
-/* Endstrich je Schritt auf der Maßlinie */
-.ablauf li::after {
-  content: "";
-  position: absolute;
-  top: calc(var(--ziffer) * 0.425 - 8px);
-  left: calc(var(--spalt) / -2);
-  width: 1.5px;
-  height: 16px;
-  background: var(--tinte);
-}
-
-.ablauf.ist-vorbereitet li::before {
-  color: transparent;
-}
-
-.ablauf.ist-vorbereitet li.ist-erreicht::before {
-  color: var(--tinte);
-}
-
-.ablauf h3 {
-  font-size: clamp(1.375rem, 1.1rem + 0.7vw, 1.875rem);
-}
-
-.ablauf p {
-  max-width: 34ch;
-  color: var(--tinte-matt);
-}
-
-/* Mobil: die Maßlinie steht senkrecht */
-@media (max-width: 860px) {
-  .bogen > .ablauf__linie {
-    display: none;
-  }
-
-  .bogen > .ablauf {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3rem;
-    padding-left: 48px;
-  }
-
-  .bogen > .ablauf::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--ziffer) * 0.425);
-    bottom: 0;
-    left: 24px;
-    width: 1.5px;
-    background: var(--tinte);
-  }
-
-  .ablauf li::after,
-  .ablauf li:first-child::after {
-    display: block;
-    top: calc(var(--ziffer) * 0.425 - 0.75px);
-    left: -32px;
-    width: 16px;
-    height: 1.5px;
-  }
-}
-
-.ablauf__fuss {
-  grid-row: 3;
-  margin-top: clamp(3.5rem, 2.5rem + 3vw, 6rem);
-  isolation: isolate;
-}
-
-.ablauf__zusage {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem 2rem;
-  padding: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 48px);
-  border-left: 6px solid var(--tinte);
-  background: var(--bogen);
-  box-shadow: var(--e2);
-}
-
-.ablauf__zusage p {
-  max-width: 52ch;
-  font-size: var(--t-lead);
-  line-height: 1.45;
-}
-
-/* Durchschlag-Satz hinter der Zusage, wie im Hero */
-.zusage__kopie {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  box-shadow: var(--e1);
-  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
-  pointer-events: none;
-}
-
-.zusage__kopie--gelb {
-  background: var(--kopie-gelb);
-  transform: translate(8px, 9px) rotate(0.5deg);
-}
-
-.zusage__kopie--rosa {
-  background: var(--kopie-rosa);
-  transform: translate(16px, 18px) rotate(1deg);
-}
-
-.ablauf__zusage:hover .zusage__kopie--gelb {
-  transform: translate(10px, 12px) rotate(0.7deg);
-}
-
-.ablauf__zusage:hover .zusage__kopie--rosa {
-  transform: translate(20px, 24px) rotate(1.4deg);
-}
-
-.ablauf-band > .rasterkante {
-  grid-row: 4;
-}
-
-/* Über mich (Begleiter) ----------------------------------------------------- */
-
-.ueber-band {
-  padding-top: clamp(5rem, 3rem + 5vw, 9rem);
-  box-shadow: none;
-}
-
-.ueber-band > .satz h2 {
-  grid-column: 1 / span 9;
-  font-size: var(--t-statement);
-}
-
-/* Bergpanorama über die volle Breite, ohne Rahmen: der weiße Himmel geht ins Band über */
-.panorama {
-  position: relative;
-  margin-top: clamp(2.5rem, 2rem + 2vw, 4.5rem);
-}
-
-.ueber-band > .rasterkante:last-child {
-  margin-top: 0;
-}
-
-.ueber-unten {
-  padding-block: 0 calc(var(--abstand) * 0.5);
-}
-
-/* Der Brief liegt mit der Oberkante auf der Nacht-Tinte unter dem See, der Rest auf
-   dem Papier. Er ist groß, darum ein flacher, schwach getönter Schatten statt --e3.
-   Eine Spalte in Lead-Größe mit Briefzeilenlänge, mit Silbentrennung für ruhigen Flatterrand. */
-.ueber-bogen {
-  position: relative;
-  z-index: 3;
-  grid-column: 2 / span 10;
-  margin-top: calc(-1 * clamp(96px, 10vw, 200px));
-  padding: clamp(28px, 4vw, 72px);
-  background: var(--bogen);
-  box-shadow: var(--e-brief);
-  font-size: var(--t-lead);
-  line-height: 1.5;
-  -webkit-hyphens: auto;
-  hyphens: auto;
-  hyphenate-limit-chars: 8 4 4;
-}
-
-/* 54ch ergeben in dieser Schrift rund 65 bis 70 Zeichen je Zeile. Die Linie über dem
-   Nachsatz läuft über den ganzen Bogen. */
-.ueber-bogen p {
-  max-width: 54ch;
-}
-
-.ueber-bogen .ueber__privat {
-  max-width: none;
-}
-
-.ueber-bogen p + p {
-  margin-top: 1.25rem;
-}
-
-/* Klebestreifen, immer auf der Seite gegenüber der Sonne: So trifft sein Gelb nicht auf
-   die Glitzerspur im See. Das Bergbild meldet die Seite über data-sonne. */
-.ueber-bogen::before {
-  content: "";
-  position: absolute;
-  top: -12px;
-  left: clamp(28px, 4vw, 72px);
-  width: 96px;
-  height: 24px;
-  background: var(--kopie-gelb);
-  opacity: var(--klebeband-deckkraft);
-  transform: rotate(-3deg);
-  pointer-events: none;
-}
-
-.begleiter:has([data-sonne="links"]) .ueber-bogen:not(:has(.bild-fenster))::before {
-  right: clamp(28px, 4vw, 72px);
-  left: auto;
-  transform: rotate(3deg);
-}
-
-.ueber__privat {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 20px;
+  padding-block: 28px;
   border-top: 1px solid var(--linie);
-  color: var(--tinte-matt);
-  font-size: var(--t-text);
-  font-style: oblique 8deg;
-  line-height: 1.6;
 }
 
-.ueber-bogen .bild-fenster {
-  max-width: 260px;
-  margin-bottom: 1.5rem;
+.schritt:last-child {
+  border-bottom: 1px solid var(--linie);
 }
 
-@media (min-width: 1280px) {
-  /* Das Foto steckt wie ein Abzug oben rechts am Brief: Es ragt über den See nach oben
-     und endet im oberen Innenrand, damit es keinen Text verdeckt. */
-  .ueber-bogen .bild-fenster {
-    position: absolute;
-    top: auto;
-    right: 0;
-    bottom: calc(100% - clamp(28px, 4vw, 72px) + 12px);
-    width: 220px;
-    margin: 0;
-    box-shadow: var(--e-retro-tief);
-    translate: 30% 0;
-  }
-}
-
-@media (max-width: 1100px) {
-  .ueber-bogen {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Mobil bleibt die Rasterkante als Band lesbar, der Streifen ragt nur knapp darüber */
-@media (max-width: 767px) {
-  .ueber-bogen {
-    margin-top: -24px;
-  }
-
-  .ueber-bogen::before {
-    top: -6px;
-  }
-}
-
-/* Kontakt ---------------------------------------------------------------- */
-
-.kontakt h2 {
-  grid-column: 1 / -1;
-  font-size: var(--t-statement);
-}
-
-.kontakt__kopf {
-  grid-column: 1 / span 5;
-  grid-row: 3;
+.schritt::before {
+  content: counter(schritt);
+  counter-increment: schritt;
   display: grid;
-  gap: 1.5rem;
-  align-content: start;
-  margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--akzent);
+  border-radius: 50%;
+  color: var(--akzent);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
 }
 
-.kontakt__erklaerung {
-  max-width: 44ch;
-  color: var(--auf-nacht-matt);
-  font-size: var(--t-lead);
-  line-height: 1.5;
+.schritt h3 {
+  align-self: center;
 }
+
+.schritt p {
+  grid-column: 2;
+  margin-top: 8px;
+}
+
+.ablauf__bild .bild {
+  aspect-ratio: 3 / 2;
+}
+
+@media (min-width: 960px) {
+  .ablauf__schritte {
+    grid-column: 1 / span 5;
+  }
+
+  .ablauf__bild {
+    grid-column: 7 / span 6;
+    align-self: start;
+  }
+}
+
+/* Über mich ---------------------------------------------------------------- */
+
+.ich__bild {
+  max-width: 400px;
+}
+
+.ich__bild .bild {
+  aspect-ratio: 3 / 4;
+}
+
+.ich__bild img {
+  object-position: 50% 20%;
+}
+
+.ich__text h2 {
+  margin-bottom: 28px;
+}
+
+@media (min-width: 960px) {
+  .ich__bild {
+    grid-column: 1 / span 4;
+    max-width: none;
+  }
+
+  .ich__text {
+    grid-column: 6 / span 7;
+    align-self: center;
+  }
+}
+
+/* Häufige Fragen ----------------------------------------------------------- */
+
+.fragen dt {
+  font-size: clamp(1.25rem, 1.16rem + 0.4vw, 1.375rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* Kontakt ------------------------------------------------------------------ */
 
 .kontakt__wege {
   display: grid;
-  gap: 0.6rem;
-  margin-top: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--auf-nacht-linie);
+  gap: 16px;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--linie);
 }
 
-.kontakt__wege > p:first-child {
+.kontakt__weg dt {
+  color: var(--gedaempft);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.kontakt__weg dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  font-size: 1.125rem;
   font-weight: 600;
 }
 
-.kontakt__mail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-}
-
-.kontakt__wege a {
+.kontakt__weg a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   overflow-wrap: anywhere;
-  text-decoration-color: var(--auf-nacht-unterstrich);
 }
 
-.kontakt__ort {
-  color: var(--auf-nacht-matt);
-}
-
-.kontakt__formular {
-  --ausbruch: calc(var(--marg) * 0.4);
-  grid-column: 7 / -1;
-  grid-row: 3;
-  align-self: start;
-  margin: clamp(2.5rem, 2rem + 2vw, 4rem) calc(-1 * var(--ausbruch)) 0 0;
-}
-
-/* Mit Marginalien endet der Ausbruch samt Versatzschatten vor dem Blattvermerk (mind. 24 px Luft) */
-@media (min-width: 1600px) {
-  .kontakt__formular {
-    --ausbruch: max(0px, min(var(--marg) * 0.4, var(--marg) - clamp(20px, 2vw, 40px) - 60px));
-  }
-}
-
-@media (max-width: 1000px) {
-  .kontakt__kopf,
-  .kontakt__formular {
-    grid-column: 1 / -1;
-  }
-
-  .kontakt__formular {
-    grid-row: 4;
-    margin-top: 3rem;
-  }
-}
-
-.band--nacht-ruhig .leise-knopf,
-.band--nacht-ruhig .leise-knopf:hover {
-  color: var(--auf-nacht);
-}
-
-.band--nacht-ruhig .fenster .leise-knopf {
-  color: var(--tinte-matt);
-}
-
-.leise-knopf {
+.textknopf {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--tinte-matt);
-  font: inherit;
-  font-size: var(--t-klein);
+  color: var(--akzent);
+  font-size: 0.9375rem;
+  font-weight: 400;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
-.leise-knopf:hover {
-  color: var(--tinte);
+.textknopf:hover {
+  color: var(--akzent-tief);
+  text-decoration-thickness: 2px;
 }
 
-/* Schmale Bildschirme: Überschriften nehmen die Satzbreite, die Zeilenlänge begrenzt
-   allein max-width: 18ch. So brechen sie nicht in viele kurze Zeilen um. */
-@media (max-width: 1099px) {
-  .problem__titel,
-  .ueber-band > .satz h2,
-  .ablauf-band > .satz h2 {
-    grid-column: 1 / span 10;
+.kasten {
+  padding: clamp(24px, 1rem + 2.5vw, 48px);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  background: var(--weiss);
+}
+
+/* Formularfelder ----------------------------------------------------------- */
+
+.felder {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 600px) {
+  .felder {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
-}
 
-@media (max-width: 767px) {
-  .problem__titel,
-  .ueber-band > .satz h2,
-  .ablauf-band > .satz h2 {
+  .feld--breit {
     grid-column: 1 / -1;
   }
 }
 
-/* Fußzeile --------------------------------------------------------------- */
+.feld {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
 
-/* Der Fuß läuft im Dunkeln weiter, auch auf den Rechtsseiten */
+.feld label,
+.feld legend {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.optional {
+  color: var(--gedaempft);
+  font-weight: 400;
+}
+
+.feld input:not([type="radio"], [type="checkbox"]),
+.feld textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid var(--feldlinie);
+  border-radius: var(--radius);
+  background: var(--weiss);
+  color: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  transition: border-color var(--dauer) ease;
+}
+
+.feld textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+
+.feld input:not([type="radio"], [type="checkbox"]):hover,
+.feld textarea:hover {
+  border-color: var(--text);
+}
+
+.feld input:not([type="radio"], [type="checkbox"]):focus-visible,
+.feld textarea:focus-visible {
+  border-color: var(--akzent);
+  outline: 2px solid var(--akzent);
+  outline-offset: 0;
+}
+
+.feld [aria-invalid="true"] {
+  border-color: var(--fehler) !important;
+  box-shadow: inset 0 0 0 1px var(--fehler);
+}
+
+.feld__hilfe {
+  color: var(--gedaempft);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.feld__fehler {
+  color: var(--fehler);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Fuß ---------------------------------------------------------------------- */
+
 .fuss {
-  --fokus: var(--auf-nacht);
-  overflow: hidden;
-  background: var(--tinte-nacht);
-  color: var(--auf-nacht-matt);
-}
-
-/* Farbkontrollstreifen wie am Rand eines Druckbogens: sitzt auf der Haarlinie des Fußes
-   und beginnt an der Satzkante mit einer vollen Farbgruppe */
-.kontrollstreifen {
-  height: 12px;
-  pointer-events: none;
-  background: var(--satz-einzug) 0 / 168px 12px repeat-x repeating-linear-gradient(
-    90deg,
-    var(--rahmen) 0 12px,
-    var(--tinte-tief) 12px 24px,
-    var(--tinte-matt) 24px 36px,
-    var(--kopie-gelb) 36px 48px,
-    var(--kopie-rosa) 48px 60px,
-    var(--stempel-flaeche) 60px 72px,
-    var(--auf-nacht) 72px 84px,
-    transparent 84px 168px
-  );
-}
-
-.fuss__satz {
-  padding-top: 0;
-}
-
-@media (min-width: 1440px) {
-  .fuss__satz {
-    max-width: var(--satz);
-    padding-inline: 0;
-  }
+  padding-block: 32px;
+  border-top: 1px solid var(--linie);
+  color: var(--gedaempft);
+  font-size: 0.9375rem;
 }
 
 .fuss__innen {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--auf-nacht-linie-leise);
-  font-size: var(--t-klein);
+  gap: 8px 32px;
 }
 
-.fuss__links {
+.fuss ul {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0 24px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .fuss a {
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gedaempft);
 }
 
 .fuss a:hover {
-  color: var(--auf-nacht);
-  text-decoration: underline;
+  color: var(--text);
 }
 
-/* Wortmarke als Kontur, unten knapp unter der Grundlinie angeschnitten: Es fallen nur die
-   Unterlängen weg, der Haken des J bleibt (sonst liest sie sich als „ITK“) */
-.fuss__marke {
-  margin: clamp(3rem, 2rem + 3vw, 5rem) 0 0;
-  padding-left: var(--satz-einzug);
-  color: transparent;
-  font-size: calc(var(--satz) / 7.2);
-  font-stretch: var(--breit);
-  font-weight: 430;
-  letter-spacing: -0.03em;
-  line-height: 0.8;
-  white-space: nowrap;
-  -webkit-text-stroke: 1px var(--auf-nacht-kontur);
-  user-select: none;
+/* Unterseiten -------------------------------------------------------------- */
+
+.pfad {
+  margin-bottom: 24px;
+  font-size: 0.9375rem;
 }
 
-.fuss__marke strong {
-  font-weight: 700;
+.pfad a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
-/* Rechtstexte ------------------------------------------------------------ */
-
-.recht {
-  display: grid;
-  gap: 1.5rem;
-  max-width: 62ch;
-  padding-block: clamp(3rem, 2rem + 4vw, 6rem) var(--abstand);
+.seitenkopf {
+  padding-block: clamp(32px, 1rem + 4vw, 88px) clamp(48px, 2rem + 3vw, 80px);
 }
 
-.recht h2 {
-  max-width: none;
-  margin-top: 1.5rem;
-  font-size: var(--t-h3);
+.seitenkopf h1 {
+  max-width: 16em;
 }
 
-.recht ul {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding-left: 1.2rem;
+.einleitung {
+  max-width: 34em;
+  margin-top: 24px;
+  color: var(--gedaempft);
+  font-size: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
 }
 
-/* Tippziele: auf Touch-Geräten und schmalen Bildschirmen mindestens 44 px. Die
-   Trefferfläche wächst unsichtbar (Polster mit Gegenrand bzw. ::after), das Bild bleibt. */
-@media (max-width: 767px), (pointer: coarse) {
-  .retro-knopf,
-  .kopf__nav .kopf__kontakt {
-    min-height: 44px;
-  }
-
-  .beleg__nochmal,
-  .beleg__kontakt,
-  .check__link,
-  .leise-knopf {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  .fenster__zu {
-    position: relative;
-  }
-
-  .fenster__zu::after {
-    content: "";
-    position: absolute;
-    inset: -12px;
-  }
-
-  .marke,
-  .hero__telefon a,
-  .fuss__links a,
-  .anfrage__hinweis a,
-  .kontakt__wege a,
-  .check__leiste a {
-    display: inline-block;
-    margin-block: -12px;
-    padding-block: 12px;
-  }
-
-  /* Der Telefonlink unter „Adresse kopieren“: Sein Polster darf den Knopf nicht überdecken */
-  .kontakt__wege {
-    row-gap: 14px;
-  }
-
-  /* Kopf-Navigation auf Touch-Tablets: Die Trefferfläche wächst unsichtbar, der Strich bleibt */
-  .kopf__nav a:not(.kopf__kontakt) {
-    position: relative;
-  }
-
-  .kopf__nav a:not(.kopf__kontakt)::after {
-    content: "";
-    position: absolute;
-    inset: -6px 0;
-  }
-
-  .team__wahl span,
-  .chip span,
-  .zahlfeld {
-    min-height: 44px;
-  }
-
-  /* Regler: 44 px hohe Trefferfläche und ein griffiger Daumen, die Spur bleibt 12 px */
-  .regler__eingabe {
-    height: 44px;
-  }
-
-  .regler__eingabe::-webkit-slider-thumb {
-    width: 32px;
-    height: 32px;
-    margin-top: -12px;
-  }
-
-  .regler__eingabe::-moz-range-thumb {
-    width: 32px;
-    height: 32px;
-  }
+/* Rechtstexte: eine Spalte, lesbare Länge */
+.rechtstext {
+  max-width: 44rem;
 }
 
-/* Seitenwechsel ----------------------------------------------------------- */
-
-@view-transition {
-  navigation: auto;
+.rechtstext h1 {
+  margin-bottom: 32px;
 }
 
-/* Umschalten hell/dunkel: Die Seite rastert sich in acht Stufen um, über dieselbe Bayer-Matrix
-   wie die Rasterkanten (4-px-Zellen, mobil 3 px). Nur beim Schalter; Seitenwechsel blenden wie
-   bisher. Ohne View Transitions oder bei reduzierter Bewegung schaltet die Seite sofort um. */
-html.modus-wechsel *,
-html.modus-wechsel *::before,
-html.modus-wechsel *::after {
-  transition: none !important;
+.rechtstext h2 {
+  margin: 56px 0 16px;
+  font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  line-height: 1.25;
 }
 
-html.modus-wechsel::view-transition-old(root),
-html.modus-wechsel::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+.rechtstext h3 {
+  margin: 32px 0 12px;
+  font-size: 1.125rem;
 }
 
-html.modus-wechsel::view-transition-new(root) {
-  mask-size: 32px 32px;
-  animation: umrastern 480ms steps(1, end) both;
+.rechtstext p,
+.rechtstext ul,
+.rechtstext ol {
+  margin-bottom: 16px;
 }
 
-@media (max-width: 767px) {
-  html.modus-wechsel::view-transition-new(root) {
-    mask-size: 24px 24px;
-  }
+.rechtstext ul,
+.rechtstext ol {
+  padding-left: 1.25em;
 }
 
-@keyframes umrastern {
-  0% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM4 0h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM2 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");
-  }
-  12.5% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1z'/%3E%3C/svg%3E");
-  }
-  25% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E");
-  }
-  37.5% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM4 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E");
-  }
-  50% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h3v1h-3zM4 0h3v1h-3zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h3v1h-3zM4 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h2v1h-2zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E");
-  }
-  62.5% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1h-8zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM0 2h8v1h-8zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h8v1h-8zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM0 6h8v1h-8zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1z'/%3E%3C/svg%3E");
-  }
-  75% {
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1h-8zM0 1h2v1h-2zM3 1h3v1h-3zM7 1h1v1h-1zM0 2h8v1h-8zM1 3h3v1h-3zM5 3h3v1h-3zM0 4h8v1h-8zM0 5h2v1h-2zM3 5h3v1h-3zM7 5h1v1h-1zM0 6h8v1h-8zM1 7h3v1h-3zM5 7h3v1h-3z'/%3E%3C/svg%3E");
-  }
-  87.5%,
-  100% {
-    mask-image: none;
-  }
+.rechtstext li + li {
+  margin-top: 6px;
 }
 
-/* Reduzierte Bewegung --------------------------------------------------- */
+.rechtstext a {
+  overflow-wrap: anywhere;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-
-  @view-transition {
-    navigation: none;
-  }
-
-  .kopf__nav .kopf__kontakt:hover,
-  .ablauf__zusage:hover .zusage__kopie--gelb,
-  .ablauf__zusage:hover .zusage__kopie--rosa {
-    transform: none;
-  }
-
-  .zusage__kopie--gelb {
-    transform: translate(8px, 9px) rotate(0.5deg) !important;
-  }
-
-  .zusage__kopie--rosa {
-    transform: translate(16px, 18px) rotate(1deg) !important;
-  }
-}
-
-.recht h1 {
-  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
-  line-height: 1.05;
-}
-
-/* Schmal: Die versetzten Blätter hinter der Zusage bleiben innerhalb des Bildschirms
-   (auch beim Antippen und bei reduzierter Bewegung, daher !important wie oben) */
-@media (max-width: 767px) {
-  .zusage__kopie--gelb,
-  .ablauf__zusage:hover .zusage__kopie--gelb {
-    transform: translate(4px, 5px) rotate(0.3deg) !important;
-  }
-
-  .zusage__kopie--rosa,
-  .ablauf__zusage:hover .zusage__kopie--rosa {
-    transform: translate(8px, 10px) rotate(0.6deg) !important;
-  }
-}
-
-/* Druck --------------------------------------------------------------------- */
-
-/* Wer druckt, bevor alles einmal im Bild war, bekäme sonst die Startzustände der
-   Scroll-Momente aufs Papier: weggeclippte Überschriften, leere Ablauf-Ziffern, fehlende
-   Linien. !important schlägt die Inline-Stile, die das Skript für den Start setzt.
-   (Meldungen und Bergbild regeln ihren Druck selbst.) */
-@media print {
-  main h2 {
-    clip-path: none !important;
-  }
-
-  .leistungen > div::before,
-  .ablauf__strich {
-    transform: none !important;
-  }
-
-  .ablauf.ist-vorbereitet li::before {
-    color: var(--tinte) !important;
-  }
-
-  /* Desktop im Problem-Band: Auf Papier stehen die offenen Meldungen untereinander im Fluss
-     (die Lage per left/top gilt nur am Bildschirm), Taskleiste und Geisterfenster entfallen. */
-  .taskleiste,
-  .schreibtisch--desktop .geist,
-  .schreibtisch--desktop .bliss {
-    display: none !important;
-  }
-
-  .schreibtisch.schreibtisch--desktop {
-    height: auto;
-    overflow: visible;
-  }
-
-  /* Hero: gedruckt wird die oberste Akte, ohne Stempel in der Hand und ohne Ablage */
-  .stempelgriff,
-  .beleg__tisch,
-  .beleg__stempelknopf,
-  .beleg__geist,
-  .beleg__hinweis {
-    display: none !important;
-  }
-
-  .schreibtisch.schreibtisch--desktop .meldung {
-    position: static;
-    margin-bottom: 16px;
-    opacity: 1 !important;
-    transform: none !important;
-    break-inside: avoid;
   }
 }
