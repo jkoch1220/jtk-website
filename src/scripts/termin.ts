@@ -33,6 +33,9 @@ const ZEITZONE = "Europe/Berlin";
 const FELDNAMEN: Record<string, string> = { name: "Name", firma: "Firma", email: "E-Mail", telefon: "Telefon", nachricht: "Nachricht" };
 const TAGE = 21;
 const ZEITLIMIT_MS = 8000;
+// Der Dienst fragt beim Buchen nacheinander Cloudflare und dreimal Google, je bis zu 8 s. Bricht der Browser
+// früher ab, steht der Termin womöglich schon im Kalender und die Seite meldet trotzdem einen Fehler.
+const BUCHEN_ZEITLIMIT_MS = 35_000;
 // Etwas mehr als die Mindestdauer im Dienst (3000 ms), sonst gilt die Buchung als Spam und verfällt still
 const MINDESTDAUER_MS = 3200;
 // Wie der Dienst (TELEFON_ZIFFERN_MIN in website-dienst/src/oeffentlich/termine.ts)
@@ -67,9 +70,9 @@ function zeitpunktText(start: number): string {
   return `${datumLang.format(start)}, ${uhrzeit.format(start)} Uhr`;
 }
 
-async function holen(adresse: string, optionen: RequestInit = {}): Promise<Response> {
+async function holen(adresse: string, optionen: RequestInit = {}, zeitlimit = ZEITLIMIT_MS): Promise<Response> {
   const abbruch = new AbortController();
-  const zeitgeber = window.setTimeout(() => abbruch.abort(), ZEITLIMIT_MS);
+  const zeitgeber = window.setTimeout(() => abbruch.abort(), zeitlimit);
   try {
     return await fetch(adresse, { ...optionen, credentials: "omit", cache: "no-store", signal: abbruch.signal });
   } finally {
@@ -416,7 +419,7 @@ function terminEinrichten(): void {
           dauer: Date.now() - seitenStart,
           turnstile: token,
         }),
-      });
+      }, BUCHEN_ZEITLIMIT_MS);
       const daten = (await antwort.json().catch(() => null)) as BuchungAntwort | null;
       if (antwort.ok) {
         nutzung("Termin", "gebucht");
